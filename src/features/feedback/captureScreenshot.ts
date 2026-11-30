@@ -1,4 +1,5 @@
-// Captures the whole page for a feedback note: everything a user can scroll to,
+// Captures the page for a feedback note: a box the user drags (captureArea), or
+// the whole page (captureFullPage), everything a user can scroll to,
 // not only the part on screen.
 //
 // modern-screenshot rather than html2canvas: it renders through an SVG
@@ -114,4 +115,86 @@ export async function captureFullPage(): Promise<Shot> {
   if (blob.size > MAX_BYTES) blob = await toBlob(canvas, 0.6);
   if (blob.size > MAX_BYTES) throw new Error('The page is too large to capture');
   return { blob, cropped: pageHeight > MAX_PAGE_HEIGHT };
+}
+
+export interface Area {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * The page as it looks on screen, cut to `area` (window coordinates, CSS px).
+ *
+ * The copy is laid out from the top of every scroll box, so each box the user
+ * has scrolled (above all <main class="content">) is noted first, and in the
+ * copy its children are moved up and left by as much. `translate` adds to any
+ * transform a child already has and leaves flex and grid layouts alone.
+ */
+export async function captureArea(area: Area): Promise<Shot> {
+  const { domToCanvas } = await import('modern-screenshot');
+  const doc = document.documentElement;
+  const vw = doc.clientWidth;
+  const vh = doc.clientHeight || window.innerHeight;
+  const x = Math.max(0, Math.min(area.x, vw - 1));
+  const y = Math.max(0, Math.min(area.y, vh - 1));
+  const w = Math.max(1, Math.min(area.w, vw - x));
+  const h = Math.max(1, Math.min(area.h, vh - y));
+  const offX = window.scrollX || 0;
+  const offY = window.scrollY || 0;
+  const bs = getComputedStyle(document.body);
+  const mTop = parseFloat(bs.marginTop) || 0;
+  const mLeft = parseFloat(bs.marginLeft) || 0;
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  const bg = getComputedStyle(document.body).backgroundColor;
+
+  const scrolled: HTMLElement[] = [];
+  for (const el of Array.from(document.body.getElementsByTagName('*'))) {
+    if (el instanceof HTMLElement && (el.scrollTop || el.scrollLeft) && !el.closest(`[${FEEDBACK_UI_ATTR}]`)) {
+      el.setAttribute('data-fbk-scroll', `${el.scrollLeft},${el.scrollTop}`);
+      scrolled.push(el);
+    }
+  }
+
+  try {
+    const canvas = await domToCanvas(document.body, {
+      width: vw,
+      height: vh,
+      scale,
+      backgroundColor: bg,
+      timeout: 8000,
+      filter: (node) => !(node instanceof Element && node.hasAttribute(FEEDBACK_UI_ATTR)),
+      onCloneNode: (clone) => {
+        if (!(clone instanceof HTMLElement)) return;
+        important(clone, { 'margin-top': `${mTop - offY}px`, 'margin-left': `${mLeft - offX}px` });
+        const noGlass = document.createElement('style');
+        noGlass.textContent = '* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }';
+        clone.appendChild(noGlass);
+        clone.querySelectorAll('[data-fbk-scroll]').forEach((el) => {
+          const [sx, sy] = (el.getAttribute('data-fbk-scroll') ?? '0,0').split(',').map(Number);
+          el.removeAttribute('data-fbk-scroll');
+          important(el, { overflow: 'hidden' });
+          for (const c of Array.from(el.children)) {
+            if ((c instanceof HTMLElement || c instanceof SVGElement) && getComputedStyle(c).position !== 'sticky') {
+              c.style.setProperty('translate', `${-sx}px ${-sy}px`, 'important');
+            }
+          }
+        });
+      },
+    });
+    const out = document.createElement('canvas');
+    out.width = Math.max(1, Math.round(w * scale));
+    out.height = Math.max(1, Math.round(h * scale));
+    const ctx = out.getContext('2d');
+    if (!ctx) throw new Error('Could not draw the screenshot');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(canvas, Math.round(x * scale), Math.round(y * scale), out.width, out.height, 0, 0, out.width, out.height);
+    const blob = await toBlob(out, 0.85);
+    if (blob.size > MAX_BYTES) throw new Error('The picture is too large');
+    return { blob, cropped: false };
+  } finally {
+    for (const el of scrolled) el.removeAttribute('data-fbk-scroll');
+  }
 }

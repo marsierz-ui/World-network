@@ -1,23 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { APP_SLUG } from '../../lib/app';
 import type { Feedback, FeedbackStatus } from '../../lib/database.types';
-import { captureFullPage, FEEDBACK_UI_ATTR, type Shot } from './captureScreenshot';
+import { captureArea, captureFullPage, FEEDBACK_UI_ATTR, type Area, type Shot } from './captureScreenshot';
 
 const STATUSES: FeedbackStatus[] = ['new', 'triaged', 'approved', 'dispatched', 'done', 'wontfix'];
 const BUCKET = 'feedback';
 const uiAttr = { [FEEDBACK_UI_ATTR]: '' };
 
-type Phase = 'idle' | 'capturing' | 'editing';
+type Phase = 'idle' | 'selecting' | 'capturing' | 'editing';
 
 // Sidebar entry: a note to whoever runs the app, with the page and device it
-// was written on, and a picture of the whole page. The sender is filled in by
-// the database, not by the client.
+// was written on, and a picture. The sender is filled in by the database, not
+// by the client.
 //
-// The page is captured first and the dialog opens after, so the picture never
+// A press first dims the page and the user drags a box (mouse or finger) over
+// the part the note is about; a tap takes the visible screen, Whole page takes
+// everything one can scroll to. The page is captured first and the dialog opens after, so the picture never
 // has the dialog in it. Everything this button shows is portalled to <body>:
 // the sidebar carries view-transition-name, which makes it a stacking context,
 // and a dialog left inside it is painted under <main> however high its z-index
@@ -26,24 +28,31 @@ export function FeedbackButton() {
   const { pathname } = useLocation();
   const [phase, setPhase] = useState<Phase>('idle');
   const [text, setText] = useState('');
-  const [shot, setShot] = useState<(Shot & { url: string }) | null>(null);
+  const [shot, setShot] = useState<(Shot & { url: string; whole: boolean }) | null>(null);
   const [shotError, setShotError] = useState(false);
   const [includeShot, setIncludeShot] = useState(true);
 
-  function replaceShot(next: Shot | null) {
+  function replaceShot(next: Shot | null, whole = false) {
     setShot((prev) => {
       if (prev) URL.revokeObjectURL(prev.url);
-      return next ? { ...next, url: URL.createObjectURL(next.blob) } : null;
+      return next ? { ...next, whole, url: URL.createObjectURL(next.blob) } : null;
     });
   }
 
-  async function capture() {
+  function choose() {
+    replaceShot(null);
+    setShotError(false);
+    setPhase('selecting');
+  }
+
+  /** area: part of the screen, or null for the whole page. */
+  async function capture(area: Area | null) {
     setPhase('capturing');
     // Two frames: one for React to drop the dialog, one for the browser to
     // paint the page without it.
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     try {
-      replaceShot(await captureFullPage());
+      replaceShot(area ? await captureArea(area) : await captureFullPage(), !area);
       setShotError(false);
     } catch {
       replaceShot(null);
@@ -82,7 +91,7 @@ export function FeedbackButton() {
   function open() {
     send.reset();
     setIncludeShot(true);
-    void capture();
+    choose();
   }
 
   function close() {
@@ -92,7 +101,7 @@ export function FeedbackButton() {
   }
 
   useEffect(() => {
-    if (phase !== 'editing') return;
+    if (phase !== 'editing' && phase !== 'selecting') return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();
     };
@@ -107,6 +116,16 @@ export function FeedbackButton() {
       <button className="theme-btn" onClick={open} disabled={phase === 'capturing'} {...uiAttr}>
         Feedback
       </button>
+      {phase === 'selecting' &&
+        createPortal(
+          <AreaPicker
+            onArea={(a) => void capture(a)}
+            onWhole={() => void capture(null)}
+            onNone={() => setPhase('editing')}
+            onCancel={close}
+          />,
+          document.body,
+        )}
       {phase === 'capturing' &&
         createPortal(
           <div className="fbk-toast" role="status" {...uiAttr}>
@@ -146,7 +165,7 @@ export function FeedbackButton() {
                         rel="noreferrer"
                         title="Open the full picture"
                       >
-                        <img src={shot.url} alt="Screenshot of the whole page" />
+                        <img src={shot.url} alt={shot.whole ? 'Screenshot of the whole page' : 'Screenshot of the chosen area'} />
                       </a>
                       <div className="fbk-row">
                         <label className="fbk-chk">
@@ -155,10 +174,10 @@ export function FeedbackButton() {
                             checked={includeShot}
                             onChange={(e) => setIncludeShot(e.target.checked)}
                           />
-                          Include a screenshot of the whole page
+                          {shot.whole ? 'Include this picture of the whole page' : 'Include this picture'}
                         </label>
-                        <button className="link" onClick={() => void capture()}>
-                          Retake
+                        <button className="link" onClick={choose}>
+                          Choose again
                         </button>
                       </div>
                       {shot.cropped && (
@@ -174,8 +193,15 @@ export function FeedbackButton() {
                   {shotError && (
                     <p className="muted fbk-note">
                       The screenshot did not work on this page; you can still send a note.{' '}
-                      <button className="link" onClick={() => void capture()}>
+                      <button className="link" onClick={choose}>
                         Try again
+                      </button>
+                    </p>
+                  )}
+                  {!shot && !shotError && (
+                    <p className="muted fbk-note">
+                      <button className="link" onClick={choose}>
+                        Add a picture
                       </button>
                     </p>
                   )}
@@ -202,6 +228,74 @@ export function FeedbackButton() {
           document.body,
         )}
     </>
+  );
+}
+
+// The first step of a note: the page is dimmed and the user drags a box over
+// the part they mean. touch-action none (in CSS) makes a finger drag draw the
+// box instead of scrolling. A tap, or a box too small to read, takes the
+// visible screen.
+function AreaPicker(props: {
+  onArea: (a: Area) => void;
+  onWhole: () => void;
+  onNone: () => void;
+  onCancel: () => void;
+}) {
+  const start = useRef<{ x: number; y: number; id: number } | null>(null);
+  const [box, setBox] = useState<Area | null>(null);
+  const boxRef = useRef<Area | null>(null);
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation();
+
+  return (
+    <div
+      className={`fbk-sel${box ? ' drawing' : ''}`}
+      {...uiAttr}
+      onPointerDown={(e) => {
+        if (e.button > 0) return;
+        start.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        boxRef.current = null;
+        setBox(null);
+        e.currentTarget.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      }}
+      onPointerMove={(e) => {
+        const s = start.current;
+        if (!s || e.pointerId !== s.id) return;
+        const w = Math.abs(e.clientX - s.x);
+        const h = Math.abs(e.clientY - s.y);
+        if (!boxRef.current && w < 6 && h < 6) return; // still a tap
+        const next = { x: Math.min(s.x, e.clientX), y: Math.min(s.y, e.clientY), w, h };
+        boxRef.current = next;
+        setBox(next);
+      }}
+      onPointerUp={(e) => {
+        const s = start.current;
+        if (!s || e.pointerId !== s.id) return;
+        start.current = null;
+        const b = boxRef.current;
+        const doc = document.documentElement;
+        props.onArea(
+          b && b.w >= 12 && b.h >= 12 ? b : { x: 0, y: 0, w: doc.clientWidth, h: doc.clientHeight || window.innerHeight },
+        );
+      }}
+      onPointerCancel={() => {
+        start.current = null;
+        boxRef.current = null;
+        setBox(null);
+      }}
+    >
+      {box && (
+        <div className="fbk-sel-rect" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />
+      )}
+      <div className="fbk-sel-hint" role="dialog" aria-label="Choose what the picture shows" onPointerDown={stop} onPointerUp={stop}>
+        <span>Drag over the part you mean, or tap for the whole screen.</span>
+        <button className="primary" onClick={props.onWhole}>
+          Whole page
+        </button>
+        <button onClick={props.onNone}>No picture</button>
+        <button onClick={props.onCancel}>Cancel</button>
+      </div>
+    </div>
   );
 }
 

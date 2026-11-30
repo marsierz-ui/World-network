@@ -1302,6 +1302,27 @@ html.lg-refract .visit-banner.lg, html.lg-refract .lp-nav.scrolled.lg {
 .fbk-chk { display: flex; align-items: center; gap: 8px; font-size: 0.9em; }
 .fbk-chk input { width: auto; flex: none; }
 .fbk-note { margin: 0; font-size: 0.85em; }
+/* Choosing the area of the picture: a dim layer over the page. While a box
+   is dragged it stays clear and the rest dims (its shadow). */
+.fbk-sel {
+  position: fixed; inset: 0; z-index: 70; cursor: crosshair;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  background: rgba(10, 12, 20, 0.32);
+}
+.fbk-sel.drawing { background: transparent; }
+.fbk-sel-rect {
+  position: fixed; border: 2px solid var(--accent); border-radius: 3px;
+  box-shadow: 0 0 0 200vmax rgba(10, 12, 20, 0.42); pointer-events: none;
+}
+.fbk-sel-hint {
+  position: fixed; top: 12px; left: 50%; translate: -50% 0; width: max-content;
+  max-width: calc(100vw - 24px); display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: center; gap: 8px 12px; padding: 9px 14px; border-radius: 12px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--border);
+  box-shadow: var(--shadow-float); font-size: 0.9em; cursor: default;
+}
+.fbk-sel.drawing .fbk-sel-hint { opacity: 0; pointer-events: none; }
+.fbk-sel-hint button { width: auto; }
 .fbk-toast {
   position: fixed; top: 16px; left: 50%; translate: -50% 0; z-index: 60;
   background: var(--panel); color: var(--text); border: 1px solid var(--border);
