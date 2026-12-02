@@ -1,8 +1,16 @@
 // Minimal service worker for installability + a fast app-shell cache.
-const CACHE = 'world-network-v2';
-// Relative so the same worker functions at / (dev) and /World-network/ (GitHub Pages);
+const CACHE = 'crowdtrails-v3';
+// Relative so the same worker functions at the host root (crowd.xtrails.net) and under
+// /World-network/ (GitHub Pages);
 // these resolve against the worker's own URL.
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const SHELL = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon.svg',
+  './icon-192.png',
+  './apple-touch-icon.png',
+];
 const FALLBACK = './index.html';
 
 self.addEventListener('install', (e) => {
