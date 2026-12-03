@@ -93,8 +93,9 @@
     var s = st(el);
     var px = e.clientX - r.left, py = e.clientY - r.top;
     if (isBtn) {
-      // Small controls are pulled up to 3 px towards the pointer; wide ones barely move.
-      var pull = r.width > 320 ? 0.6 : 3;
+      // Small controls are pulled up to 3 px towards the pointer; wide ones (nav rows,
+      // full-width buttons) barely move.
+      var pull = Math.max(0.6, Math.min(3, 360 / r.width));
       s.tx = ((px / r.width) - 0.5) * 2 * pull;
       s.ty = ((py / r.height) - 0.5) * 2 * pull * 0.6 - 1;
     } else {
