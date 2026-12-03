@@ -1,0 +1,55 @@
+/* xTrails motion (pairs with xt-motion.js): the SpendingTrails feel for every app.
+   Load it after the app's own CSS. It sets no colours or shapes of its own: the light
+   takes the app's --accent (override with --xt-glow), so every app keeps its look. */
+:root {
+  --xt-ease-in: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --xt-ease-state: cubic-bezier(0.4, 0, 0.2, 1);
+  --xt-glow: color-mix(in srgb, var(--accent, #8a8a8a) 55%, #fff);
+  --xt-glow-alpha: 26%;
+}
+
+/* The pointer light: a soft spot of the accent where the pointer is. xt-motion.js adds
+   .xt-light only to elements without a background image of their own, and fades it in
+   and out through --xt-ga. Doubled class and !important so an app's own background rules do not hide it. */
+.xt-light.xt-light {
+  background-image: radial-gradient(
+    var(--xt-gr, 140px) circle at var(--xt-mx, 50%) var(--xt-my, 50%),
+    color-mix(in srgb, var(--xt-glow) calc(var(--xt-ga, 0) * var(--xt-glow-alpha)), transparent),
+    transparent 70%
+  ) !important;
+}
+
+/* Cards and panels rise in when they first scroll into view (a few ms apart). */
+@keyframes xt-rise {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.xt-rise {
+  animation: xt-rise 0.55s var(--xt-ease-in) var(--xt-delay, 0ms) backwards;
+}
+
+/* Building blocks an app can put on its own charts: bars grow from their baseline,
+   lines draw themselves (give the path pathLength="1"). */
+@keyframes xt-grow-x { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes xt-grow-y { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes xt-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Theme switch: a short cross-fade (xt-motion.js adds the class for 420 ms). */
+.xt-theme-fade,
+.xt-theme-fade *,
+.xt-theme-fade *::before,
+.xt-theme-fade *::after {
+  transition:
+    background-color 0.4s var(--xt-ease-state),
+    border-color 0.4s var(--xt-ease-state),
+    color 0.4s var(--xt-ease-state),
+    fill 0.4s var(--xt-ease-state),
+    stroke 0.4s var(--xt-ease-state),
+    box-shadow 0.4s var(--xt-ease-state) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xt-rise { animation: none !important; }
+  .xt-theme-fade,
+  .xt-theme-fade * { transition: none !important; }
+}

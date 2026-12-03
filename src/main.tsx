@@ -12,6 +12,8 @@ import './lib/theme';
 import './components/liquid-glass.css';
 import './components/liquid-glass.js';
 import './index.css';
+// Shared xTrails motion (smooth buttons, pointer light); loaded after index.css.
+import './components/motion';
 
 captureInvite();
 
