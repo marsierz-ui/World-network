@@ -1385,3 +1385,15 @@ html.lg-refract .visit-banner.lg, html.lg-refract .lp-nav.scrolled.lg {
 @media (prefers-reduced-motion: reduce) {
   .nav-scrim, .sidebar.lg-tabbar.more-open > * { animation: none !important; }
 }
+
+/* ==== Motion from SpendingTrails (2026-12-03), see components/motion.ts ====
+   xt-motion.js now eases buttons towards the pointer, lifts and presses them; plain
+   buttons drop their own CSS lift so they do not move twice. The Riso offset on .lp-btn
+   stays: it is CrowdTrails' own look. On touch screens nothing lifts on a sticky hover. */
+.xt-motion button[type='submit']:not(:disabled):hover,
+.xt-motion button.btn-google:hover { transform: none; }
+@media (hover: none) {
+  .lp-btn:hover, .lp-chip:hover, .lp-card:hover, .post-card:hover, .cb-choice:hover,
+  .cb-marker:hover, .sidebar .more-apps a.app-dot:hover,
+  button[type='submit']:not(:disabled):hover, button.btn-google:hover { transform: none; }
+}
