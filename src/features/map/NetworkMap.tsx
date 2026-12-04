@@ -148,7 +148,7 @@ export function NetworkMap({ points, initialView, focus, selected, onSelect, loo
         </Marker>
       )}
       {hovered && (
-        <div className="map-hover lg lg-thick">
+        <div className="map-hover lg lg-thick" data-private>
           {hovered.count === 1 ? (
             <>
               <span className={`dot ${hovered.contacts[0].category}`} />

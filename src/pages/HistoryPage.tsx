@@ -129,7 +129,7 @@ export function HistoryPage() {
               <span className="hist-mark" aria-hidden="true">
                 {e.action === 'added' ? '+' : '-'}
               </span>
-              <span className="hist-name">{e.full_name}</span>
+              <span className="hist-name" data-private>{e.full_name}</span>
               <span className="hist-place muted">{place(e)}</span>
               {e.source && <span className="hist-source">{SOURCE_LABEL[e.source]}</span>}
               {e.contact_id && liveIds.has(e.contact_id) && (

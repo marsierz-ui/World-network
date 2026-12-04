@@ -1,5 +1,5 @@
 // Minimal service worker for installability + a fast app-shell cache.
-const CACHE = 'world-network-v2';
+const CACHE = 'world-network-v3';
 // Relative so the same worker functions at / (dev) and /World-network/ (GitHub Pages);
 // these resolve against the worker's own URL.
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
@@ -19,6 +19,9 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const { request } = e;
+  // The xTrails help desk (/help/...) is served by its own worker: pass it to the network untouched.
+  const url = new URL(request.url);
+  if (url.origin === location.origin && (url.pathname === '/help' || url.pathname.startsWith('/help/'))) return;
   // Only handle same-origin GETs; let API/proxy calls pass through to the network.
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   e.respondWith(
