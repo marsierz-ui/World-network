@@ -449,7 +449,7 @@ const ContactRow = memo(function ContactRow({
       >
         <input type="checkbox" checked={selected} onChange={() => onToggleSelect(c.id)} />
       </td>
-      <td>
+      <td data-private>
         {c.full_name}
         {c.sources.map((s) => (
           <span key={s} className={`source-badge ${s}`}>{SOURCE_LABEL[s]}</span>
@@ -476,7 +476,7 @@ const ContactRow = memo(function ContactRow({
           onCreate={onCreateTag}
         />
       </td>
-      <td className="phone-cell">{c.phone ?? '-'}</td>
+      <td className="phone-cell" data-private>{c.phone ?? '-'}</td>
       <td onClick={(e) => e.stopPropagation()}>
         <InlineNotes contact={c} onSave={(notes) => onNotes(c.id, notes)} />
       </td>

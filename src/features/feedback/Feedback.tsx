@@ -325,7 +325,7 @@ export function FeedbackInbox() {
 
   if (rows.length === 0) return <div className="connection-card muted">No feedback yet.</div>;
   return (
-    <div className="connection-card people-list">
+    <div className="connection-card people-list" data-private>
       {rows.map((f) => (
         <div key={f.id} className="notice">
           <div className="muted">

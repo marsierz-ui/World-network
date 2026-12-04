@@ -9,12 +9,15 @@ import { VisitBanner } from '../features/visits/VisitBanner';
 import { useCityLocation } from '../features/visits/useCityLocation';
 import { useVisitNotices } from '../features/visits/useVisits';
 import { FeedbackButton } from '../features/feedback/Feedback';
+import { useSupport } from '../features/support/support';
 import { MoreApps } from '../features/apps/MoreApps';
 import { TrailMark, Wordmark } from './TrailMark';
 
 export function AppLayout() {
   const { signOut, session } = useAuth();
   const { isAdmin } = useIsAdmin();
+  // On crowd.xtrails.net the help desk's button replaces the old one (features/support).
+  const supportActive = useSupport((s) => s.active);
   const theme = useTheme((s) => s.theme);
   const toggleTheme = useTheme((s) => s.toggle);
   // Mounted here, not on a page, so the sync keeps its cadence wherever the user
@@ -75,7 +78,7 @@ export function AppLayout() {
             Google sync needs attention
           </NavLink>
         )}
-        <FeedbackButton />
+        {!supportActive && <FeedbackButton />}
         <button
           className="theme-btn"
           onClick={toggleTheme}
@@ -84,7 +87,7 @@ export function AppLayout() {
         >
           {theme === 'dark' ? 'Light' : 'Dark'}
         </button>
-        <div className="user">{session?.user.email}</div>
+        <div className="user" data-private>{session?.user.email}</div>
         <button className="link" onClick={signOut}>Sign out</button>
       </nav>
       <main className="content">

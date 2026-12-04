@@ -106,7 +106,7 @@ function Inbox({ contacts, links }: { contacts: Contact[]; links?: Map<string, C
           return (
             <div key={n.id} className="notice">
               <div>
-                <strong>{contact?.full_name ?? n.from_name}</strong> is in{' '}
+                <strong data-private>{contact?.full_name ?? n.from_name}</strong> is in{' '}
                 {[n.city, countryName(n.country)].filter(Boolean).join(', ')} {dateRange(n.date_from, n.date_to)}
               </div>
               {n.message && <div className="notice-text">{n.message}</div>}
@@ -215,7 +215,7 @@ function Planner({
   const row = ({ contact, hereNow }: PersonAt) => (
     <label key={contact.id} className="person-row">
       <input type="checkbox" checked={picked.has(contact.id)} onChange={() => toggle(contact.id)} />
-      <span className="person-name">
+      <span className="person-name" data-private>
         {contact.full_name}
         {links.has(contact.id) && <span className="member-badge" title="Gets the notice inside the app">member</span>}
         {hereNow && <span className="member-badge now">here now</span>}
@@ -359,7 +359,7 @@ function Whereabouts({
           const l = locations.get(c.id)!;
           return (
             <div key={c.id} className="person-row">
-              <span className="person-name">{c.full_name}</span>
+              <span className="person-name" data-private>{c.full_name}</span>
               <span className="muted person-place">
                 {[l.city, countryName(l.country)].filter(Boolean).join(', ')}
               </span>

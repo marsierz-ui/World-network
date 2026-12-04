@@ -250,7 +250,7 @@ function PointCard({
           <li key={c.id}>
             <CountryBall country={ballCountry(c, point.country)} look={looks?.get(c.id)} size={26} />
             <span className={`dot ${c.category}`} title={c.category} />
-            <span className="pc-name">{c.full_name}</span>
+            <span className="pc-name" data-private>{c.full_name}</span>
             {(c as Contact & { tag_ids?: string[] }).tag_ids?.map((id) => (
               <span key={id} className="mini-tag">{tagName(id)}</span>
             ))}

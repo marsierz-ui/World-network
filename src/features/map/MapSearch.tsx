@@ -93,7 +93,7 @@ export function MapSearch({ contacts, tags, onPick }: Props) {
               }}
             >
               <span className={`dot ${c.category}`} />
-              <span className="ms-name">{c.full_name}</span>
+              <span className="ms-name" data-private>{c.full_name}</span>
               <span className="muted">
                 {[c.current_city, COUNTRY_BY_CODE.get(c.current_country ?? '')?.name]
                   .filter(Boolean)

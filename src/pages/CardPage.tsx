@@ -161,7 +161,7 @@ function LinkedMembers() {
         <div className="people-list">
           {linked.map((c) => (
             <div key={c.id} className="person-row">
-              <span className="person-name">{c.full_name}</span>
+              <span className="person-name" data-private>{c.full_name}</span>
               <span className="muted person-place">{c.current_city ?? ''}</span>
               <button
                 className="link"

@@ -106,7 +106,7 @@ export function MobilityPage() {
       {selected && (
         <aside className="point-card lg lg-thick">
           <div className="point-card-head">
-            <strong>{selected.full_name}</strong>
+            <strong data-private>{selected.full_name}</strong>
             <button className="x" onClick={() => setSelected(null)}>x</button>
           </div>
           <div className="muted">

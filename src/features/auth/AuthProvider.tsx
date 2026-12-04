@@ -9,6 +9,7 @@ import {
 } from '../import/googleToken';
 import { APP_URL } from '../../lib/app';
 import { AuthContext, type AuthState } from './authContext';
+import { resetSupport } from '../support/support';
 
 // Full contacts scope, not contacts.readonly: the import reads the People API,
 // and edits saved here are written back to Google (see googlePush.ts).
@@ -86,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error: error?.message ?? null };
     },
     signOut: async () => {
+      resetSupport();
       await supabase.auth.signOut();
     },
   };

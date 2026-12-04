@@ -307,7 +307,10 @@ assistant, ...) that is built against the same project gets the same sign-in and
   (`src/features/apps/MoreApps.tsx`), so launching an app advertises it in all the others with
   one SQL insert and no deploy.
 - `public.feedback` has an `app` column. The Feedback button in every app writes to the same
-  table, and the inbox on the Settings page (admins only) shows all of it.
+  table, and the inbox on the Settings page (admins only) shows all of it. On crowd.xtrails.net
+  the xTrails help desk's **Help** button replaces it (`src/features/support/support.ts` loads
+  `/help/widget/xt-support.js` from that host and passes the Supabase sign-in); on every other
+  host (GitHub Pages, Railway, localhost) the old Feedback button stays.
 - Add each app's URL to Authentication -> URL Configuration -> Redirect URLs, and to the
   `ALLOWED_ORIGINS` secret.
 - Sessions are stored per origin, so a second app on another domain asks to sign in once
