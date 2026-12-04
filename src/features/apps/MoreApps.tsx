@@ -6,6 +6,7 @@ const APPS = [
   { name: 'BrainTrails', color: '#894095', url: null },
   { name: 'SpendingTrails', color: '#007A3A', url: 'https://spending.xtrails.net/' },
   { name: 'StockTrails', color: '#007598', url: 'https://stock.xtrails.net/' },
+  { name: 'LinguaTrails', color: '#2F5D50', url: 'https://lingo.xtrails.net/' },
 ] as const;
 
 export function MoreApps() {
