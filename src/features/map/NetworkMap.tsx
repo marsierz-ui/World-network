@@ -3,6 +3,7 @@ import { Map, Marker, type MapRef } from 'react-map-gl/maplibre';
 import type { MapPoint } from './useMapData';
 import { CITY_ZOOM, groupingForZoom, useMapStore } from './mapStore';
 import { MAP_CANVAS_CONTEXT, useBasemap } from '../../lib/basemap';
+import { useFlagClouds } from '../../lib/flagClouds';
 import { COUNTRY_BY_CODE } from '../../lib/countries';
 import { BallStack } from '../countryball/BallStack';
 import { ballCountry, contactLocalFlag, type Ball } from '../countryball/faces';
@@ -57,7 +58,10 @@ export function NetworkMap({ points, initialView, focus, selected, onSelect, loo
   const [hovered, setHovered] = useState<MapPoint | null>(null);
   const [spread, setSpread] = useState(initialView.zoom >= SPREAD_ZOOM);
   // City zoom: balls keep their national flag and grow a cloud with the regional or city flag.
-  const [detail, setDetail] = useState(initialView.zoom >= CITY_ZOOM);
+  const [cityZoom, setDetail] = useState(initialView.zoom >= CITY_ZOOM);
+  // Clouds are opt-in (Settings > Appearance): they lag with many balls on screen.
+  const clouds = useFlagClouds((s) => s.on);
+  const detail = cityZoom && clouds;
   const basemap = useBasemap();
   const setGrouping = useMapStore((s) => s.setGrouping);
   const mapRef = useRef<MapRef | null>(null);

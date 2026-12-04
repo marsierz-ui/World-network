@@ -3,6 +3,7 @@ import { useProfile, useUpdateProfile } from '../features/profile/useProfile';
 import { COUNTRIES, COUNTRY_BY_CODE } from '../lib/countries';
 import { LANGUAGES } from '../lib/languages';
 import { useTheme } from '../lib/theme';
+import { useFlagClouds } from '../lib/flagClouds';
 import { SearchSelect } from '../components/SearchSelect';
 import { ComboSelect } from '../components/ComboSelect';
 import { GoogleConnections } from '../features/import/GoogleConnections';
@@ -88,7 +89,32 @@ function AppearanceCard() {
       <p className="muted small">
         Remembered on this device. Defaults to your system setting until you pick one.
       </p>
+      <FlagCloudToggle />
     </div>
+  );
+}
+
+function FlagCloudToggle() {
+  const on = useFlagClouds((s) => s.on);
+  const setOn = useFlagClouds((s) => s.setOn);
+  return (
+    <>
+      <div className="conn-head" style={{ marginTop: 16 }}>
+        <div>
+          <strong>Regional flags in clouds</strong>
+          <div className="muted">When you zoom in to a country, balls show their region's or city's flag in a cloud.</div>
+        </div>
+      </div>
+      <div className="view-toggle appearance-toggle">
+        <button className={!on ? 'seg active' : 'seg'} onClick={() => setOn(false)}>
+          Off
+        </button>
+        <button className={on ? 'seg active' : 'seg'} onClick={() => setOn(true)}>
+          On
+        </button>
+      </div>
+      <p className="muted small">Off by default, as many clouds at once can make the map slow. Remembered on this device.</p>
+    </>
   );
 }
 

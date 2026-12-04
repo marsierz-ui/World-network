@@ -891,6 +891,7 @@ input, select { border-radius: 6px; }
 }
 .lp-demo > svg { display: block; width: 100%; height: auto; }
 .lp-grid line { stroke: var(--border); stroke-width: 1; }
+.lp-land { fill: color-mix(in srgb, var(--ink-blue, var(--text-dim)) 22%, transparent); stroke: none; pointer-events: none; }
 .lp-city > circle { fill: var(--panel-2); stroke: var(--text-dim); stroke-width: 1.5; transition: fill 0.3s, stroke 0.3s; cursor: pointer; }
 .lp-city > text { fill: var(--text-dim); font: 500 11px var(--font-mono); pointer-events: none; }
 .lp-city.active > circle { fill: var(--accent); stroke: var(--panel); }
