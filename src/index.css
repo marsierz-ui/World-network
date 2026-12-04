@@ -804,9 +804,10 @@ input, select { border-radius: 6px; }
 .sidebar .nav-count { margin-left: auto; }
 .more-apps { border-top: 1px solid var(--border); padding-top: 12px; }
 .more-apps-title { text-transform: none; letter-spacing: 0; font-size: 0.75em; }
-.app-dots { display: flex; gap: 8px; padding: 4px 10px 0; }
+/* The dots shrink to fit the rail instead of scrolling sideways (owner 2026-12-04: no scroll bar). */
+.app-dots { display: flex; gap: 6px; padding: 4px 10px 0; min-width: 0; }
 .sidebar .more-apps .app-dot {
-  width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; flex: none;
+  width: auto; height: auto; aspect-ratio: 1; min-width: 18px; min-height: 0; padding: 0; border-radius: 50%; flex: 0 1 28px;
   transition: transform 0.15s;
 }
 .sidebar .more-apps a.app-dot:hover { transform: translateY(-2px); }
@@ -1367,7 +1368,7 @@ html.lg-refract .visit-banner.lg, html.lg-refract .lp-nav.scrolled.lg {
   .sidebar.lg-tabbar.more-open .nav-sec.active { background: color-mix(in srgb, var(--accent) 22%, transparent); }
   .sidebar.lg-tabbar.more-open .more-apps { display: flex; order: -1; flex: 1 1 100%; padding: 10px 14px 6px;
     margin-top: 6px; border-top: 1px solid var(--border); animation: nav-rise 0.22s var(--ease, ease-out) both; }
-  .sidebar.lg-tabbar.more-open .more-apps .app-dot { width: 32px; height: 32px; }
+  .sidebar.lg-tabbar.more-open .more-apps .app-dot { flex-basis: 32px; }
   .sidebar.lg-tabbar.more-open .sync-note { display: block; order: -1; flex: 1 1 100%; }
   .sidebar.lg-tabbar.more-open .theme-btn, .sidebar.lg-tabbar.more-open button.link {
     display: inline-flex; align-items: center; justify-content: center; order: -1; flex: 1 1 0;
