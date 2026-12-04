@@ -1,8 +1,16 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../features/auth/authContext';
 import { useIsAdmin } from '../features/auth/useIsAdmin';
 import { useGoogleAutoSync } from '../features/import/useGoogleAutoSync';
 import { useTheme } from '../lib/theme';
+import { InvitePrompt } from '../features/card/InvitePrompt';
+import { VisitBanner } from '../features/visits/VisitBanner';
+import { useCityLocation } from '../features/visits/useCityLocation';
+import { useVisitNotices } from '../features/visits/useVisits';
+import { FeedbackButton } from '../features/feedback/Feedback';
+import { MoreApps } from '../features/apps/MoreApps';
+import { TrailMark, Wordmark } from './TrailMark';
 
 export function AppLayout() {
   const { signOut, session } = useAuth();
@@ -12,29 +20,62 @@ export function AppLayout() {
   // Mounted here, not on a page, so the sync keeps its cadence wherever the user
   // happens to be in the app.
   const autoSync = useGoogleAutoSync();
+  useCityLocation();
+  const unread = (useVisitNotices().data ?? []).filter((n) => !n.read_at).length;
+  // Phones show four tabs plus More; More grows the glass bar into a sheet with
+  // the rest. Desktop ignores this (the rail shows everything).
+  const [moreOpen, setMoreOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMoreOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [moreOpen]);
+  const secondaryActive = !['/', '/contacts', '/visits', '/card'].includes(pathname);
   return (
     <div className="app-shell">
-      <nav className="sidebar">
-        <div className="brand">World Network</div>
-        <NavLink to="/" end>Map</NavLink>
-        <NavLink to="/contacts">Contacts</NavLink>
-        <NavLink to="/history">History</NavLink>
-        <NavLink to="/mobility">Mobility</NavLink>
+      {moreOpen && <div className="nav-scrim" onClick={() => setMoreOpen(false)} aria-hidden="true" />}
+      <nav
+        className={`sidebar lg-tabbar${moreOpen ? ' more-open' : ''}`}
+        onClick={(e) => { if (moreOpen && (e.target as HTMLElement).closest('a, button:not(.nav-more)')) setMoreOpen(false); }}
+      >
+        <div className="brand"><TrailMark /><Wordmark /></div>
+        <NavLink to="/" end viewTransition>Map</NavLink>
+        <NavLink to="/contacts" viewTransition>Contacts</NavLink>
+        <NavLink to="/visits" viewTransition>
+          Visits{unread > 0 && <span className="filter-count nav-count">{unread}</span>}
+        </NavLink>
+        <NavLink to="/card" viewTransition>My card</NavLink>
+        <button
+          type="button"
+          className={`nav-more${secondaryActive ? ' has-active' : ''}`}
+          aria-expanded={moreOpen}
+          aria-label={moreOpen ? 'Close more' : 'More'}
+          onClick={() => setMoreOpen((o) => !o)}
+        >
+          <span className="nav-more-dots" aria-hidden="true" />
+          {moreOpen ? 'Close' : 'More'}
+        </button>
+        <NavLink to="/history" className="nav-sec" viewTransition>History</NavLink>
+        <NavLink to="/mobility" className="nav-sec" viewTransition>Mobility</NavLink>
         {isAdmin && (
           <>
-            <NavLink to="/social">Social</NavLink>
-            <NavLink to="/feed">Feed</NavLink>
+            <NavLink to="/social" className="nav-sec" viewTransition>Social</NavLink>
+            <NavLink to="/feed" className="nav-sec" viewTransition>Feed</NavLink>
           </>
         )}
-        <NavLink to="/import">Import</NavLink>
-        <NavLink to="/settings">Settings</NavLink>
+        <NavLink to="/import" className="nav-sec" viewTransition>Import</NavLink>
+        <NavLink to="/settings" className="nav-sec" viewTransition>Settings</NavLink>
         <div className="spacer" />
+        <MoreApps />
         {autoSync.busy && <div className="sync-note">Syncing Google...</div>}
         {autoSync.problem && (
           <NavLink to="/settings" className="sync-note warn" title={autoSync.problem}>
             Google sync needs attention
           </NavLink>
         )}
+        <FeedbackButton />
         <button
           className="theme-btn"
           onClick={toggleTheme}
@@ -47,7 +88,9 @@ export function AppLayout() {
         <button className="link" onClick={signOut}>Sign out</button>
       </nav>
       <main className="content">
+        <VisitBanner />
         <Outlet />
+        <InvitePrompt />
       </main>
     </div>
   );
