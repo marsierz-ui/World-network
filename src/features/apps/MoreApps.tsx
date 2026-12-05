@@ -1,13 +1,13 @@
-// The xTrails apps, same account. An app without a web address yet (BrainTrails
-// is a browser extension) is a plain dot, not a link.
-const APPS = [
+// The xTrails apps, same account. An app without a web address yet would be a
+// plain dot, not a link.
+const APPS: { name: string; color: string; url: string | null; current?: true }[] = [
   { name: 'CrowdTrails', color: '#3F5BB8', url: null, current: true },
   { name: 'PicTrails', color: '#A73B15', url: 'https://pic.xtrails.net/' },
-  { name: 'BrainTrails', color: '#894095', url: null },
+  { name: 'BrainTrails', color: '#894095', url: 'https://brain.xtrails.net/' },
   { name: 'SpendingTrails', color: '#007A3A', url: 'https://spending.xtrails.net/' },
   { name: 'StockTrails', color: '#007598', url: 'https://stock.xtrails.net/' },
   { name: 'LinguaTrails', color: '#2F5D50', url: 'https://lingo.xtrails.net/' },
-] as const;
+];
 
 export function MoreApps() {
   return (
