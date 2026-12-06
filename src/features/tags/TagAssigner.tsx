@@ -35,7 +35,8 @@ export function TagAssigner({ contactId }: { contactId: string }) {
         {tags.map((t) => (
           <button
             key={t.id}
-            className={assigned.has(t.id) ? 'tag-pick active' : 'tag-pick'}
+            className={assigned.has(t.id) ? 'tag-pick xk-chip on' : 'tag-pick xk-chip'}
+            aria-pressed={assigned.has(t.id)}
             onClick={() => toggle(t.id)}
             type="button"
           >
@@ -50,7 +51,7 @@ export function TagAssigner({ contactId }: { contactId: string }) {
           <option value="label">label</option>
           <option value="community">community</option>
         </select>
-        <button type="submit" disabled={createTag.isPending}>Create</button>
+        <button type="submit" className="xk-key" disabled={createTag.isPending}>Create</button>
       </form>
     </div>
   );

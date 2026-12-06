@@ -82,12 +82,9 @@ export function ComboSelect({ options, value, onChange, placeholder, emptyLabel 
           spellCheck={false}
         />
       ) : (
-        <button type="button" className="combo-trigger" onClick={() => setOpen(true)}>
+        <button type="button" className="combo-trigger xk-field" onClick={() => setOpen(true)}>
           <span className={selected ? '' : 'muted'}>
             {selected?.label ?? emptyLabel ?? 'All'}
-          </span>
-          <span className="combo-caret" aria-hidden="true">
-            v
           </span>
         </button>
       )}

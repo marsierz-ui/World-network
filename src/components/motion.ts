@@ -4,6 +4,8 @@
 // turns it off. The behaviour lives in xt-motion.js, identical in every xTrails app.
 import './xt-motion.css';
 import './xt-motion.js';
+// Shared xTrails keys (the BrainTrails control feel); after xt-motion.css, see index.css for the token mapping.
+import './xt-keys.css';
 
 declare global {
   interface Window {

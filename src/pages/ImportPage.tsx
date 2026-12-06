@@ -81,7 +81,7 @@ function LinkedInImport() {
   }
 
   return (
-    <section className="import-card">
+    <section className="import-card xk-card">
       <h3>LinkedIn (Member Data Portability)</h3>
       <p className="muted">
         Generate an access token with a Member Data Portability scope
@@ -111,10 +111,10 @@ function LinkedInImport() {
         the email, phone and LinkedIn URL in Settings). Importing again with this off stops sharing.
       </label>
       <div className="actions-row">
-        <button onClick={run} disabled={bulk.isPending || !token.trim()}>
+        <button className="xk-primary" onClick={run} disabled={bulk.isPending || !token.trim()}>
           Import connections
         </button>
-        <button onClick={runSelf} disabled={self.isPending || !token.trim()}>
+        <button className="xk-key" onClick={runSelf} disabled={self.isPending || !token.trim()}>
           Import my profile + job history
         </button>
       </div>
@@ -134,7 +134,7 @@ function GoogleImport() {
   const sync = useGoogleSync();
 
   return (
-    <section className="import-card">
+    <section className="import-card xk-card">
       <h3>Google Contacts</h3>
       <p className="muted">
         Pulls your Google connections via the People API. Requires the contacts scope granted at
@@ -142,10 +142,10 @@ function GoogleImport() {
       </p>
       <div className="actions-row">
         {/* Pull only - the two-way sync lives on the Settings page. */}
-        <button onClick={() => sync.run({ push: false })} disabled={sync.busy}>
+        <button className="xk-primary" onClick={() => sync.run({ push: false })} disabled={sync.busy}>
           Import from Google
         </button>
-        <button className="link" onClick={signInWithGoogle}>Reconnect Google</button>
+        <button className="xk-key" onClick={signInWithGoogle}>Reconnect Google</button>
       </div>
       {sync.status && (
         <div className="muted">
@@ -201,7 +201,7 @@ function CsvImport() {
     : 0;
 
   return (
-    <section className="import-card">
+    <section className="import-card xk-card">
       <h3>CSV upload</h3>
       <p className="muted">
         Generic CSV or a LinkedIn Connections.csv export (auto-detected). LinkedIn exports have no
@@ -233,10 +233,10 @@ function CsvImport() {
             </tbody>
           </table>
           <div className="actions-row">
-            <button onClick={doImport} disabled={bulk.isPending}>
+            <button className="xk-primary" onClick={doImport} disabled={bulk.isPending}>
               Import {previewCount} contacts
             </button>
-            <button className="link" onClick={() => setParsed(null)}>Cancel</button>
+            <button className="xk-key" onClick={() => setParsed(null)}>Cancel</button>
           </div>
         </div>
       )}

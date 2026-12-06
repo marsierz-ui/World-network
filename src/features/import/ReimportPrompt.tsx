@@ -29,7 +29,7 @@ export function ReimportPrompt({
   }
 
   return (
-    <div className="picker-backdrop" onClick={onCancel}>
+    <div className="picker-backdrop xk-auto" onClick={onCancel}>
       <div className="picker reimport" onClick={(e) => e.stopPropagation()}>
         <div className="picker-head">
           <strong>Bring back deleted contacts?</strong>
@@ -57,14 +57,14 @@ export function ReimportPrompt({
         </div>
 
         <div className="picker-foot">
-          <button className="link" onClick={() => setApproved(new Set(deleted))}>
+          <button className="xk-ghost xk-sm" onClick={() => setApproved(new Set(deleted))}>
             Select all
           </button>
           <div className="actions-row">
-            <button className="link" onClick={onCancel}>
+            <button className="xk-key" onClick={onCancel}>
               Cancel sync
             </button>
-            <button onClick={() => onConfirm([...approved])}>
+            <button className="xk-primary" onClick={() => onConfirm([...approved])}>
               {approved.size === 0
                 ? 'Skip all and continue'
                 : `Import ${approved.size} and continue`}

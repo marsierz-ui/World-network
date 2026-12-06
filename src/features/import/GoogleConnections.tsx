@@ -55,7 +55,7 @@ export function GoogleConnections() {
   const s = sync.summary;
 
   return (
-    <div className="connection-card">
+    <div className="connection-card xk-card">
       <div className="conn-head">
         <div>
           <strong>Google Contacts</strong>
@@ -64,10 +64,7 @@ export function GoogleConnections() {
             {lastSynced && ` Last synced ${new Date(lastSynced).toLocaleString()}.`}
           </div>
         </div>
-        <label className="switch">
-          <input type="checkbox" checked={enabled} onChange={toggle} />
-          <span className="slider" />
-        </label>
+        <input type="checkbox" className="xk-switch" aria-label="Google sync" checked={enabled} onChange={toggle} />
       </div>
 
       {link && (
@@ -75,11 +72,11 @@ export function GoogleConnections() {
       )}
 
       <div className="actions-row">
-        <button className="link" onClick={signInWithGoogle}>Connect Google</button>
+        <button className="xk-key" onClick={signInWithGoogle}>Connect Google</button>
         {link === 'linked' && (
-          <button className="link" onClick={disconnect}>Disconnect</button>
+          <button className="xk-danger" onClick={disconnect}>Disconnect</button>
         )}
-        <button onClick={() => sync.run()} disabled={!enabled || sync.busy}>
+        <button className="xk-primary" onClick={() => sync.run()} disabled={!enabled || sync.busy}>
           {sync.busy ? 'Syncing...' : 'Sync now'}
         </button>
       </div>

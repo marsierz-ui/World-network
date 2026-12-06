@@ -31,14 +31,14 @@ export function InvitePrompt() {
   const mine = CARD_FIELDS.filter((f) => profile?.share_fields.includes(f.key)).map((f) => f.short);
 
   return (
-    <div className="picker-backdrop">
+    <div className="picker-backdrop xk-auto">
       <div className="merge-modal invite-modal">
         {preview.isError || !p ? (
           <>
             <strong>This invite no longer works</strong>
             <p className="muted">The link was replaced by its owner. Ask them for a new one.</p>
             <div className="actions-row">
-              <button onClick={close}>Close</button>
+              <button className="xk-key" onClick={close}>Close</button>
             </div>
           </>
         ) : p.linked || accept.isSuccess ? (
@@ -49,7 +49,7 @@ export function InvitePrompt() {
               other's city, you can let each other know from the Visits page.
             </p>
             <div className="actions-row">
-              <button onClick={close}>Done</button>
+              <button className="xk-primary" onClick={close}>Done</button>
             </div>
           </>
         ) : (
@@ -62,10 +62,10 @@ export function InvitePrompt() {
               card carries under My card.
             </p>
             <div className="actions-row">
-              <button onClick={() => accept.mutate(token)} disabled={accept.isPending}>
+              <button className="xk-primary" onClick={() => accept.mutate(token)} disabled={accept.isPending}>
                 {accept.isPending ? 'Connecting...' : 'Connect'}
               </button>
-              <button className="link" onClick={close}>Not now</button>
+              <button className="xk-key" onClick={close}>Not now</button>
             </div>
             {accept.isError && <div className="error">That did not go through. Try again.</div>}
           </>

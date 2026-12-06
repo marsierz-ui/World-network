@@ -36,7 +36,7 @@ export function BallSetup() {
             plain flag ball.
           </p>
         </div>
-        <button type="button" className="link" onClick={close}>
+        <button type="button" className="xk-ghost" onClick={close}>
           Skip for now
         </button>
       </div>

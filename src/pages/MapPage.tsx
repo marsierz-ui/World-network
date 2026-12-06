@@ -163,7 +163,7 @@ export function MapPage() {
           <div className="overlay-head">
             <strong>Map</strong>
             <button
-              className="overlay-collapse"
+              className="overlay-collapse xk-ghost xk-sm"
               onClick={() => setPanelOpen(false)}
               aria-label="Hide filters"
               title="Hide filters"
@@ -172,11 +172,12 @@ export function MapPage() {
             </button>
           </div>
           <MapSearch contacts={contactsWithTags} tags={tags} onPick={goToContact} />
-          <div className="view-toggle kind-toggle">
+          <div className="view-toggle kind-toggle xk-seg xk-wide">
             {KINDS.map(([kind, label, title]) => (
               <button
                 key={kind}
-                className={mapKind === kind ? 'seg active' : 'seg'}
+                className="seg"
+                aria-pressed={mapKind === kind}
                 onClick={() => setMapKind(kind)}
                 title={title}
               >
@@ -243,7 +244,7 @@ function PointCard({
     <aside className="point-card lg lg-thick">
       <div className="point-card-head">
         <strong>{place || 'Location'} · {point.count}</strong>
-        <button className="x" onClick={onClose}>x</button>
+        <button className="x xk-ghost xk-sm" onClick={onClose} aria-label="Close">x</button>
       </div>
       <ul>
         {point.contacts.map((c) => (
@@ -256,7 +257,7 @@ function PointCard({
             ))}
             <SocialLinks socials={c.socials} />
             <button
-              className="link pc-open"
+              className="pc-open xk-ghost xk-sm"
               onClick={() => navigate(`/contacts?id=${c.id}`)}
               title="Open this contact"
             >

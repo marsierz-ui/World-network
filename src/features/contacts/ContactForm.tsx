@@ -168,7 +168,7 @@ export function ContactForm({ initial, fields, onSubmit, onCancel, busy }: Props
         Full name
         <input value={fullName} onChange={(e) => setFullName(e.target.value)} required />
       </label>
-      <button type="button" className="link align-start" onClick={() => setShowNameParts((v) => !v)}>
+      <button type="button" className="xk-ghost xk-sm align-start" onClick={() => setShowNameParts((v) => !v)}>
         {showNameParts ? 'Hide name details' : 'Name details, nickname, file as'}
       </button>
       {showNameParts && (
@@ -258,11 +258,11 @@ export function ContactForm({ initial, fields, onSubmit, onCancel, busy }: Props
       <div className="location-status">
         <span className={pin || autoGeo ? 'loc-ok' : 'loc-warn'}>{locationLabel}</span>
         <div>
-          <button type="button" className="link" onClick={() => setShowPicker(true)}>
+          <button type="button" className="xk-key xk-sm" onClick={() => setShowPicker(true)}>
             Set exact location
           </button>
           {pin && (
-            <button type="button" className="link" onClick={() => setPin(null)}>
+            <button type="button" className="xk-ghost xk-sm" onClick={() => setPin(null)}>
               clear pin
             </button>
           )}
@@ -379,8 +379,8 @@ export function ContactForm({ initial, fields, onSubmit, onCancel, busy }: Props
       </label>
 
       <div className="actions">
-        <button type="button" className="link" onClick={onCancel}>Cancel</button>
-        <button type="submit" disabled={busy}>{initial ? 'Save' : 'Add contact'}</button>
+        <button type="button" className="xk-key" onClick={onCancel}>Cancel</button>
+        <button type="submit" className="xk-primary" disabled={busy}>{initial ? 'Save' : 'Add contact'}</button>
       </div>
 
       {showPicker && (
@@ -447,7 +447,7 @@ const LabeledRows = memo(function LabeledRows({
           />
           <button
             type="button"
-            className="rr-x"
+            className="rr-x xk-ghost"
             title="Remove"
             onClick={() => onChange(rows.filter((_, j) => j !== i))}
           >
@@ -457,7 +457,7 @@ const LabeledRows = memo(function LabeledRows({
       ))}
       <button
         type="button"
-        className="link align-start"
+        className="xk-ghost xk-sm align-start"
         onClick={() => onChange([...rows, { label: '', value: '' }])}
       >
         + Add {title.toLowerCase()}
@@ -489,7 +489,7 @@ const OrganizationRows = memo(function OrganizationRows({
           <input placeholder="Department" value={r.department} onChange={(e) => set(i, { department: e.target.value })} />
           <button
             type="button"
-            className="rr-x"
+            className="rr-x xk-ghost"
             title="Remove"
             onClick={() => onChange(rows.filter((_, j) => j !== i))}
           >
@@ -499,7 +499,7 @@ const OrganizationRows = memo(function OrganizationRows({
       ))}
       <button
         type="button"
-        className="link align-start"
+        className="xk-ghost xk-sm align-start"
         onClick={() => onChange([...rows, { name: '', title: '', department: '' }])}
       >
         + Add organization
@@ -546,7 +546,7 @@ const AddressRows = memo(function AddressRows({
           <CountrySelect value={r.country} onChange={(v) => set(i, { country: v })} />
           <button
             type="button"
-            className="rr-x"
+            className="rr-x xk-ghost"
             title="Remove"
             onClick={() => onChange(rows.filter((_, j) => j !== i))}
           >
@@ -556,7 +556,7 @@ const AddressRows = memo(function AddressRows({
       ))}
       <button
         type="button"
-        className="link align-start"
+        className="xk-ghost xk-sm align-start"
         onClick={() =>
           onChange([
             ...rows,

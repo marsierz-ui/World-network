@@ -122,10 +122,10 @@ export function SuggestionsPanel({ contacts }: { contacts: Contact[] }) {
   }
 
   return (
-    <section className="suggestions">
+    <section className="suggestions xk-card">
       <div className="sugg-head" onClick={() => setCollapsed((v) => !v)}>
         <strong>Location suggestions from notes and labels ({suggestions.length})</strong>
-        <button className="link">{collapsed ? 'show' : 'hide'}</button>
+        <button className="xk-ghost xk-sm">{collapsed ? 'show' : 'hide'}</button>
       </div>
       {!collapsed && (
         <ul>
@@ -135,17 +135,17 @@ export function SuggestionsPanel({ contacts }: { contacts: Contact[] }) {
               <span className="muted sugg-note">{source}</span>
               <span className="sugg-options">
                 {options.map((o) => (
-                  <button key={o.label} className="sugg-opt" onClick={() => apply(contact.id, o)}>
+                  <button key={o.label} className="sugg-opt xk-chip" onClick={() => apply(contact.id, o)}>
                     {o.label}
                   </button>
                 ))}
               </span>
               <span className="sugg-actions">
-                <button className="link" onClick={() => navigate(`/contacts?id=${contact.id}`)}>
+                <button className="xk-ghost xk-sm" onClick={() => navigate(`/contacts?id=${contact.id}`)}>
                   view
                 </button>
                 <button
-                  className="link"
+                  className="xk-ghost xk-sm"
                   onClick={() => setDismissed((d) => new Set(d).add(contact.id))}
                 >
                   dismiss

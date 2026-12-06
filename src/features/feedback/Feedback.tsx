@@ -113,7 +113,7 @@ export function FeedbackButton() {
 
   return (
     <>
-      <button className="theme-btn" onClick={open} disabled={phase === 'capturing'} {...uiAttr}>
+      <button className="theme-btn xk-key xk-sm" onClick={open} disabled={phase === 'capturing'} {...uiAttr}>
         Feedback
       </button>
       {phase === 'selecting' &&
@@ -135,7 +135,7 @@ export function FeedbackButton() {
         )}
       {phase === 'editing' &&
         createPortal(
-          <div className="picker-backdrop" onClick={close} {...uiAttr}>
+          <div className="picker-backdrop xk-auto" onClick={close} {...uiAttr}>
             <div
               className="merge-modal invite-modal fbk-box"
               onClick={(e) => e.stopPropagation()}
@@ -147,7 +147,7 @@ export function FeedbackButton() {
                 <>
                   <p className="muted">Thank you. It has been passed on.</p>
                   <div className="actions-row">
-                    <button onClick={close}>Close</button>
+                    <button className="xk-key" onClick={close}>Close</button>
                   </div>
                 </>
               ) : (
@@ -176,7 +176,7 @@ export function FeedbackButton() {
                           />
                           {shot.whole ? 'Include this picture of the whole page' : 'Include this picture'}
                         </label>
-                        <button className="link" onClick={choose}>
+                        <button className="xk-ghost xk-sm" onClick={choose}>
                           Choose again
                         </button>
                       </div>
@@ -213,10 +213,10 @@ export function FeedbackButton() {
                     autoFocus
                   />
                   <div className="actions-row">
-                    <button onClick={() => send.mutate()} disabled={!text.trim() || send.isPending}>
+                    <button className="xk-primary" onClick={() => send.mutate()} disabled={!text.trim() || send.isPending}>
                       {send.isPending ? 'Sending...' : 'Send'}
                     </button>
-                    <button className="link" onClick={close}>
+                    <button className="xk-key" onClick={close}>
                       Cancel
                     </button>
                   </div>
@@ -289,11 +289,11 @@ function AreaPicker(props: {
       )}
       <div className="fbk-sel-hint" role="dialog" aria-label="Choose what the picture shows" onPointerDown={stop} onPointerUp={stop}>
         <span>Drag over the part you mean, or tap for the whole screen.</span>
-        <button className="primary" onClick={props.onWhole}>
+        <button className="xk-primary" onClick={props.onWhole}>
           Whole page
         </button>
-        <button onClick={props.onNone}>No picture</button>
-        <button onClick={props.onCancel}>Cancel</button>
+        <button className="xk-key" onClick={props.onNone}>No picture</button>
+        <button className="xk-key" onClick={props.onCancel}>Cancel</button>
       </div>
     </div>
   );

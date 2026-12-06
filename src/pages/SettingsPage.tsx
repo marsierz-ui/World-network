@@ -37,7 +37,7 @@ export function SettingsPage() {
       )}
 
       <h2 className="conn-title">Labels</h2>
-      <div className="connection-card">
+      <div className="connection-card xk-card">
         <div className="muted" style={{ marginBottom: 10 }}>
           Group labels under a parent to see them together on the map, each sublabel in its
           own colour.
@@ -65,22 +65,24 @@ function AppearanceCard() {
   const theme = useTheme((s) => s.theme);
   const setTheme = useTheme((s) => s.setTheme);
   return (
-    <div className="connection-card">
+    <div className="connection-card xk-card">
       <div className="conn-head">
         <div>
           <strong>Theme</strong>
           <div className="muted">Applies to the app and the map basemap.</div>
         </div>
       </div>
-      <div className="view-toggle appearance-toggle">
+      <div className="view-toggle appearance-toggle xk-seg">
         <button
-          className={theme === 'dark' ? 'seg active' : 'seg'}
+          className="seg"
+          aria-pressed={theme === 'dark'}
           onClick={() => setTheme('dark')}
         >
           Dark
         </button>
         <button
-          className={theme === 'light' ? 'seg active' : 'seg'}
+          className="seg"
+          aria-pressed={theme === 'light'}
           onClick={() => setTheme('light')}
         >
           Light
@@ -104,14 +106,13 @@ function FlagCloudToggle() {
           <strong>Regional flags in clouds</strong>
           <div className="muted">When you zoom in to a country, balls show their region's or city's flag in a cloud.</div>
         </div>
-      </div>
-      <div className="view-toggle appearance-toggle">
-        <button className={!on ? 'seg active' : 'seg'} onClick={() => setOn(false)}>
-          Off
-        </button>
-        <button className={on ? 'seg active' : 'seg'} onClick={() => setOn(true)}>
-          On
-        </button>
+        <input
+          type="checkbox"
+          className="xk-switch"
+          aria-label="Regional flags in clouds"
+          checked={on}
+          onChange={(e) => setOn(e.target.checked)}
+        />
       </div>
       <p className="muted small">Off by default, as many clouds at once can make the map slow. Remembered on this device.</p>
     </>
@@ -148,7 +149,7 @@ function LocationCard({ profile }: { profile: Profile }) {
   }
 
   return (
-    <div className="connection-card">
+    <div className="connection-card xk-card">
       <div className="conn-head">
         <div>
           <strong>Use the city I am in</strong>
@@ -157,15 +158,14 @@ function LocationCard({ profile }: { profile: Profile }) {
             connected with can see the city too.
           </div>
         </div>
-        <label className="switch">
-          <input
-            type="checkbox"
-            checked={profile.location_enabled}
-            disabled={busy || update.isPending}
-            onChange={(e) => void toggle(e.target.checked)}
-          />
-          <span className="slider" />
-        </label>
+        <input
+          type="checkbox"
+          className="xk-switch"
+          aria-label="Use the city I am in"
+          checked={profile.location_enabled}
+          disabled={busy || update.isPending}
+          onChange={(e) => void toggle(e.target.checked)}
+        />
       </div>
       <p className="muted small">
         City only. Your device works out the nearest city and that is all that is saved: no
@@ -299,7 +299,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         Use the location on my LinkedIn profile as my home city when I import my LinkedIn
         profile
       </label>
-      <button type="submit" disabled={update.isPending}>
+      <button type="submit" className="xk-primary" disabled={update.isPending}>
         {update.isPending ? 'Saving...' : 'Save'}
       </button>
       {update.isError && <div className="error">Save failed.</div>}

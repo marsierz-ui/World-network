@@ -45,7 +45,7 @@ export function InlineTags({ tags, assigned, onToggle, onCreate }: Props) {
             </span>
           );
         })}
-        <button type="button" className="it-add" onClick={() => setOpen((v) => !v)}>+</button>
+        <button type="button" className="it-add xk-chip" aria-label="Add tag" onClick={() => setOpen((v) => !v)}>+</button>
       </div>
       {open && (
         <div className="it-menu" onMouseLeave={() => setOpen(false)}>

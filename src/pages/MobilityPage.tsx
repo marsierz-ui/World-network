@@ -83,7 +83,7 @@ export function MobilityPage() {
         </div>
 
         <div className="mob-slider">
-          <button className="play" onClick={() => setPlaying((p) => !p)}>
+          <button className="play xk-primary" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying((p) => !p)}>
             {playing ? '❚❚' : '►'}
           </button>
           <input
@@ -107,7 +107,7 @@ export function MobilityPage() {
         <aside className="point-card lg lg-thick">
           <div className="point-card-head">
             <strong data-private>{selected.full_name}</strong>
-            <button className="x" onClick={() => setSelected(null)}>x</button>
+            <button className="x xk-ghost xk-sm" aria-label="Close" onClick={() => setSelected(null)}>x</button>
           </div>
           <div className="muted">
             {selected.current_city ?? '-'},{' '}

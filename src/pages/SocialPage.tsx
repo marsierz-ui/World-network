@@ -22,7 +22,7 @@ export function SocialPage() {
         <h2>Social feed</h2>
         <div className="muted">
           {connectedCount} contact{connectedCount === 1 ? '' : 's'} with Bluesky/Mastodon linked
-          <button className="link" onClick={() => refetch()} disabled={isFetching}>
+          <button className="xk-ghost xk-sm" onClick={() => refetch()} disabled={isFetching}>
             {isFetching ? 'refreshing...' : 'refresh'}
           </button>
         </div>

@@ -48,7 +48,7 @@ export function VisitBanner() {
         .
       </span>
       <Link to="/visits" onClick={dismiss}>See who</Link>
-      <button className="x" onClick={dismiss} aria-label="Dismiss">x</button>
+      <button className="x xk-ghost xk-sm" onClick={dismiss} aria-label="Dismiss">x</button>
     </div>
   );
 }

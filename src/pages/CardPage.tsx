@@ -18,7 +18,7 @@ export function CardPage() {
   return (
     <div className="page-pad import-page">
       <h2>My card</h2>
-      <section className="import-card" id="countryball">
+      <section className="import-card xk-card" id="countryball">
         <h3>Your countryball</h3>
         <p className="muted">
           How you appear on the maps of people you connect with. Everyone who has not made one is a
@@ -68,7 +68,7 @@ function ShareCard({ profile }: { profile: Profile }) {
   }
 
   return (
-    <section className="import-card">
+    <section className="import-card xk-card">
       <h3>Invite someone</h3>
       <p className="muted">
         Let them scan the code or send them the link. Once they accept, you are in each other's
@@ -79,9 +79,9 @@ function ShareCard({ profile }: { profile: Profile }) {
         <div className="card-link">
           <input readOnly value={url} onFocus={(e) => e.target.select()} aria-label="Invite link" />
           <div className="actions-row">
-            <button onClick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
-            {'share' in navigator && <button onClick={share}>Share...</button>}
-            <button className="link" onClick={replace} disabled={update.isPending}>
+            <button className="xk-primary" onClick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
+            {'share' in navigator && <button className="xk-key" onClick={share}>Share...</button>}
+            <button className="xk-ghost" onClick={replace} disabled={update.isPending}>
               Replace link
             </button>
           </div>
@@ -115,7 +115,7 @@ function CardContents({ profile }: { profile: Profile }) {
   };
 
   return (
-    <section className="import-card">
+    <section className="import-card xk-card">
       <h3>What your card carries</h3>
       <p className="muted">
         Only people you connect with get it. Your name is always included:{' '}
@@ -153,7 +153,7 @@ function LinkedMembers() {
   const linked = contacts.filter((c) => links?.has(c.id));
 
   return (
-    <section className="import-card">
+    <section className="import-card xk-card">
       <h3>Connected members</h3>
       {linked.length === 0 ? (
         <p className="muted">Nobody yet. People who accept your invite appear here.</p>
@@ -164,7 +164,7 @@ function LinkedMembers() {
               <span className="person-name" data-private>{c.full_name}</span>
               <span className="muted person-place">{c.current_city ?? ''}</span>
               <button
-                className="link"
+                className="xk-danger xk-sm"
                 disabled={unlink.isPending}
                 onClick={() => {
                   const ok = window.confirm(

@@ -31,7 +31,7 @@ export function CustomFieldsManager({ fields }: { fields: FieldDefinition[] }) {
         {fields.map((f) => (
           <span key={f.id} className="chip">
             {f.label} <em>{f.type}</em>
-            <button className="x" onClick={() => del.mutate(f.id)}>x</button>
+            <button className="x xk-ghost" aria-label="Remove field" onClick={() => del.mutate(f.id)}>x</button>
           </span>
         ))}
         {fields.length === 0 && <span className="muted">None yet.</span>}
@@ -48,7 +48,7 @@ export function CustomFieldsManager({ fields }: { fields: FieldDefinition[] }) {
             onChange={(e) => setOptions(e.target.value)}
           />
         )}
-        <button type="submit" disabled={create.isPending}>Add field</button>
+        <button type="submit" className="xk-primary" disabled={create.isPending}>Add field</button>
       </form>
     </section>
   );

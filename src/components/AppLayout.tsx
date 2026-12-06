@@ -37,7 +37,7 @@ export function AppLayout() {
   }, [moreOpen]);
   const secondaryActive = !['/', '/contacts', '/visits', '/card'].includes(pathname);
   return (
-    <div className="app-shell">
+    <div className="app-shell xk-auto">
       {moreOpen && <div className="nav-scrim" onClick={() => setMoreOpen(false)} aria-hidden="true" />}
       <nav
         className={`sidebar lg-tabbar${moreOpen ? ' more-open' : ''}`}
@@ -80,7 +80,7 @@ export function AppLayout() {
         )}
         {!supportActive && <FeedbackButton />}
         <button
-          className="theme-btn"
+          className="theme-btn xk-key xk-sm"
           onClick={toggleTheme}
           title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -88,7 +88,7 @@ export function AppLayout() {
           {theme === 'dark' ? 'Light' : 'Dark'}
         </button>
         <div className="user" data-private>{session?.user.email}</div>
-        <button className="link" onClick={signOut}>Sign out</button>
+        <button className="signout xk-ghost xk-sm" onClick={signOut}>Sign out</button>
       </nav>
       <main className="content">
         <VisitBanner />

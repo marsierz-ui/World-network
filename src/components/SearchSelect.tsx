@@ -38,7 +38,7 @@ export function SearchSelect({ options, value, onChange, placeholder, allowCusto
         {value.map((v) => (
           <span key={v} className="chip">
             {v}
-            <button type="button" className="x" onClick={() => remove(v)}>x</button>
+            <button type="button" className="x xk-ghost" aria-label="Remove" onClick={() => remove(v)}>x</button>
           </span>
         ))}
         <input
