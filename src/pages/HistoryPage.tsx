@@ -77,7 +77,7 @@ export function HistoryPage() {
         </div>
         {events.length > 0 && (
           <button
-            className="link"
+            className="xk-danger xk-sm"
             disabled={clear.isPending}
             onClick={() => {
               if (confirm('Clear the entire contact history? This cannot be undone.')) clear.mutate();
@@ -134,7 +134,7 @@ export function HistoryPage() {
               {e.source && <span className="hist-source">{SOURCE_LABEL[e.source]}</span>}
               {e.contact_id && liveIds.has(e.contact_id) && (
                 <button
-                  className="link hist-open"
+                  className="hist-open xk-ghost xk-sm"
                   onClick={() => navigate(`/contacts?id=${e.contact_id}`)}
                   title="Open this contact"
                 >

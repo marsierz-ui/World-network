@@ -66,10 +66,10 @@ export function BulkEditBar({ ids, onClear }: Props) {
   }
 
   return (
-    <div className="bulk-bar">
+    <div className="bulk-bar xk-card">
       <div className="bulk-head">
         <strong>{ids.length} selected</strong>
-        <button className="link" onClick={onClear}>clear selection</button>
+        <button className="xk-ghost xk-sm" onClick={onClear}>clear selection</button>
       </div>
 
       <div className="bulk-fields">
@@ -122,7 +122,7 @@ export function BulkEditBar({ ids, onClear }: Props) {
       </div>
 
       <div className="bulk-actions">
-        <button onClick={apply} disabled={busy || (!hasPatch && !tagId)}>
+        <button className="xk-primary" onClick={apply} disabled={busy || (!hasPatch && !tagId)}>
           {busy ? 'Applying...' : `Apply to ${ids.length}`}
         </button>
         {bulk.isError && <span className="error">{(bulk.error as Error).message}</span>}

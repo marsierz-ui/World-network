@@ -53,7 +53,7 @@ export function LocationPicker({ initial, city, country, onConfirm, onCancel }: 
   }
 
   return (
-    <div className="picker-backdrop" onClick={onCancel}>
+    <div className="picker-backdrop xk-auto" onClick={onCancel}>
       <div className="picker" onClick={(e) => e.stopPropagation()}>
         <div className="picker-head">
           <strong>Set exact location</strong>
@@ -69,7 +69,7 @@ export function LocationPicker({ initial, city, country, onConfirm, onCancel }: 
             autoComplete="off"
             spellCheck={false}
           />
-          <button type="submit">Find</button>
+          <button type="submit" className="xk-key">Find</button>
         </form>
 
         {matches && matches.length > 1 && (
@@ -82,7 +82,7 @@ export function LocationPicker({ initial, city, country, onConfirm, onCancel }: 
                 <button
                   key={`${c.country}-${c.admin1 ?? ''}-${c.lat}-${c.lng}`}
                   type="button"
-                  className="pm-opt"
+                  className="pm-opt xk-key"
                   onClick={() => pickMatch(c)}
                 >
                   <span>{c.name}</span>
@@ -121,8 +121,8 @@ export function LocationPicker({ initial, city, country, onConfirm, onCancel }: 
             {pin.lat.toFixed(3)}, {pin.lng.toFixed(3)}
           </span>
           <div className="actions">
-            <button className="link" onClick={onCancel}>Cancel</button>
-            <button onClick={() => onConfirm(pin)}>Use this location</button>
+            <button className="xk-key" onClick={onCancel}>Cancel</button>
+            <button className="xk-primary" onClick={() => onConfirm(pin)}>Use this location</button>
           </div>
         </div>
       </div>

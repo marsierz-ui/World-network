@@ -50,7 +50,7 @@ export function LocationHistoryEditor({ contactId }: { contactId: string }) {
             <span className="muted lh-dates">
               {(r.date_from ?? '?').slice(0, 7)} – {r.date_to ? r.date_to.slice(0, 7) : 'now'}
             </span>
-            <button className="link" onClick={() => del.mutate(r.id)}>x</button>
+            <button className="xk-ghost xk-sm lh-del" aria-label="Remove" onClick={() => del.mutate(r.id)}>x</button>
           </li>
         ))}
         {rows.length === 0 && <li className="muted">No history yet.</li>}
@@ -72,7 +72,7 @@ export function LocationHistoryEditor({ contactId }: { contactId: string }) {
             <option value="work">work</option>
           </select>
         </div>
-        <button type="submit" disabled={add.isPending}>Add location</button>
+        <button type="submit" className="xk-key" disabled={add.isPending}>Add location</button>
       </form>
     </div>
   );

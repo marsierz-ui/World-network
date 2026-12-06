@@ -1,0 +1,288 @@
+/* xTrails keys: the BrainTrails control feel for every xTrails app (pairs with xt-motion.js/.css).
+   Master copy: /mnt/project-files/xt-keys/xt-keys.css. Every app ships this exact file; never fork it.
+   Change it here and copy it to all apps again.
+
+   What it gives (taken from BrainTrails glass.css, 2026-12-06):
+   - buttons are raised keys: a soft top-to-bottom gradient, a 1px top highlight and a small drop
+     shadow; they lift 1px with a longer shadow on hover and press in (inner shadow, 98%) on click
+   - primary buttons are the same key in the app's accent colour
+   - text fields and search boxes are the opposite: a shallow well with a soft inner shadow and a
+     3px accent-tint ring on focus
+   - segmented switches are a well with the chosen segment raised out of it
+   - on/off switches slide, cards lift 2px with a floating shadow on hover
+   - one height for every control in a row (32px with a mouse, 40px on touch screens), radius 9-10px
+
+   Colours: every app keeps its own. The app maps its tokens onto --xk-* once, in its own CSS:
+     :root { --xk-accent: <brand>; --xk-on-accent: <text on brand>; --xk-ink: <text>; --xk-surface: <card bg>;
+             --xk-err: <error red>; }
+   Everything else (tint, hairline, key gradient, edges) is mixed from those; an app may set any of them too.
+   All token blocks below sit inside :where(), so they weigh nothing: any rule of the app wins, wherever it loads.
+   and, in its dark theme, adds the class or attribute that switches the shadows to dark:
+     <html class="xk-dark">  or  data-xk-scheme="dark" on any ancestor
+   (or the app's own dark selector setting the dark values of the block marked "Dark" below).
+   Two things to know: .xk-key, .xk-row and .xk-card set display, so an app that hides such an element
+   with a one-class rule loaded earlier must use [hidden] or a stronger rule; and when xt-motion runs
+   (html.xt-motion) the CSS lift steps aside for the script, so start xt-motion with these keys in its
+   buttons list (its default list already covers every <button>).
+
+   Use: put the classes on elements (.xk-key, .xk-primary, .xk-ghost, .xk-danger, .xk-chip, .xk-field,
+   .xk-seg, .xk-switch, .xk-card, .xk-well), or let a whole region adopt the look with .xk-auto, which
+   styles the plain <button>, <input>, <select> and <textarea> inside it at zero specificity, so any class
+   rule of the app still wins (.xk-auto weighs nothing; only the element counts, so it beats the app's bare
+   element rules such as button {...}, and loses to any class rule). It only styles buttons without a class. Load order: the app's CSS, then xt-motion.css, then this file. */
+
+:where(:root) {
+  --xk-accent: var(--accent, #894095);
+  --xk-on-accent: #fff;
+  --xk-ink: #101614;
+  --xk-surface: #fff;
+  --xk-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --xk-h: 32px;
+  --xk-r: 9px;
+  --xk-r-card: 14px;
+
+  --xk-hi: rgba(255, 255, 255, 0.95);
+  --xk-drop: 0 1px 0 rgba(16, 22, 20, 0.10), 0 2px 6px -2px rgba(16, 22, 20, 0.24);
+  --xk-lift: 0 2px 0 rgba(16, 22, 20, 0.08), 0 8px 16px -6px rgba(16, 22, 20, 0.34);
+  --xk-sunk: inset 0 2px 4px rgba(16, 22, 20, 0.22);
+  --xk-float: 0 8px 24px rgba(16, 22, 20, 0.12);
+  --xk-well: color-mix(in srgb, var(--xk-ink) 5%, transparent);
+  --xk-field-sunk: inset 0 1px 3px rgba(16, 22, 20, 0.12);
+  --xk-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%238C96A0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* Derived colours. A custom property that uses var() is worked out where it is declared, so these
+   are declared again on every element that sets the base tokens: :root, .xk-theme and [data-xk-scheme].
+   If an app sets --xk-* on another element, give that element the class xk-theme. */
+:where(:root, .xk-theme, [data-xk-scheme]) {
+  --xk-ink-2: color-mix(in srgb, var(--xk-ink) 80%, var(--xk-surface));
+  --xk-muted: color-mix(in srgb, var(--xk-ink) 60%, var(--xk-surface));
+  --xk-tint: color-mix(in srgb, var(--xk-accent) 16%, var(--xk-surface));
+  --xk-line: color-mix(in srgb, var(--xk-ink) 14%, var(--xk-surface));
+  --xk-key-top: color-mix(in srgb, var(--xk-surface) 82%, #fff);
+  --xk-key-bot: color-mix(in srgb, var(--xk-surface) 94%, var(--xk-ink));
+  --xk-edge: color-mix(in srgb, var(--xk-ink) 18%, transparent);
+  --xk-field: var(--xk-surface);
+}
+/* Dark: brighter top edge only faintly lit, deeper shadows, fields become wells. */
+:where(:root.xk-dark, [data-xk-scheme="dark"]) {
+  --xk-key-top: color-mix(in srgb, var(--xk-surface) 88%, #fff);
+  --xk-key-bot: color-mix(in srgb, var(--xk-surface) 96%, #000);
+  --xk-edge: color-mix(in srgb, #fff 12%, transparent);
+  --xk-hi: rgba(255, 255, 255, 0.07);
+  --xk-drop: 0 1px 0 rgba(0, 0, 0, 0.35), 0 2px 6px -2px rgba(0, 0, 0, 0.5);
+  --xk-lift: 0 2px 0 rgba(0, 0, 0, 0.3), 0 8px 18px -6px rgba(0, 0, 0, 0.6);
+  --xk-sunk: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+  --xk-float: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --xk-well: color-mix(in srgb, #fff 5%, transparent);
+  --xk-field: color-mix(in srgb, #000 18%, var(--xk-surface));
+  --xk-field-sunk: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+@media (pointer: coarse) { :where(:root) { --xk-h: 40px; } }
+
+/* ---- Keys ---------------------------------------------------------------------------- */
+.xk-key, .xk-primary, .xk-danger,
+:where(.xk-auto) :is(button:where(:not([class]), [class=""]):where(:not(.xk-seg > *)), input:where([type=button], [type=submit], [type=reset]):where(:not(.xk-seg > *))) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  box-sizing: border-box; height: var(--xk-h); min-height: 0; padding: 0 14px;
+  border: 1px solid var(--xk-edge); border-radius: var(--xk-r);
+  background: linear-gradient(180deg, var(--xk-key-top), var(--xk-key-bot));
+  color: var(--xk-ink); font: inherit; font-weight: 500; line-height: 1; white-space: nowrap;
+  box-shadow: inset 0 1px 0 var(--xk-hi), var(--xk-drop);
+  cursor: pointer; text-decoration: none;
+  transition: transform .12s var(--xk-ease), box-shadow .12s var(--xk-ease), border-color .12s, background .12s, filter .12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.xk-key svg, :where(.xk-auto) :is(button:where(:not([class]), [class=""]):where(:not(.xk-seg > *))) svg { color: var(--xk-accent); flex: none; }
+.xk-key:hover:not(:disabled, [aria-disabled=true]),
+.xk-danger:hover:not(:disabled, [aria-disabled=true]),
+:where(.xk-auto) :is(button:where(:not([class]), [class=""]):where(:not(.xk-seg > *)), input:where([type=button], [type=submit], [type=reset]):where(:not(.xk-seg > *))):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--xk-accent) 45%, var(--xk-edge));
+  box-shadow: inset 0 1px 0 var(--xk-hi), var(--xk-lift);
+  transform: translateY(-1px);
+}
+.xk-key:active:not(:disabled, [aria-disabled=true]),
+.xk-danger:active:not(:disabled, [aria-disabled=true]),
+:where(.xk-auto) :is(button:where(:not([class]), [class=""]):where(:not(.xk-seg > *)), input:where([type=button], [type=submit], [type=reset]):where(:not(.xk-seg > *))):active:not(:disabled) {
+  background: var(--xk-key-bot);
+  box-shadow: var(--xk-sunk);
+  transform: translateY(1px) scale(.98);
+  transition-duration: .05s;
+}
+/* Latched: a key that stays on (a filter that is active) sits pressed in, in the pale accent */
+.xk-key:is(.on, [aria-pressed=true]) {
+  background: var(--xk-tint); color: var(--xk-accent); font-weight: 600;
+  border-color: color-mix(in srgb, var(--xk-accent) 40%, var(--xk-edge)); box-shadow: var(--xk-sunk);
+}
+/* Primary: the same key in the accent colour */
+.xk-primary {
+  border-color: var(--xk-accent); border-radius: calc(var(--xk-r) + 1px);
+  background: var(--xk-accent); color: var(--xk-on-accent); font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), var(--xk-drop);
+}
+.xk-primary svg { color: currentColor; }
+.xk-primary:hover:not(:disabled, [aria-disabled=true]) {
+  filter: brightness(1.08); transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), var(--xk-lift);
+}
+.xk-primary:active:not(:disabled, [aria-disabled=true]) {
+  filter: brightness(.96); transform: translateY(1px) scale(.98);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3); transition-duration: .05s;
+}
+/* Danger: a plain key whose text turns the error colour (destructive actions stay quiet) */
+.xk-danger { color: var(--xk-err, #B3261E); }
+:root.xk-dark .xk-danger, [data-xk-scheme="dark"] .xk-danger { color: var(--xk-err, #FF8A80); }
+/* Ghost: an icon or text button that sits flat until the pointer finds it */
+.xk-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: var(--xk-h); height: var(--xk-h); padding: 0 8px; box-sizing: border-box;
+  border: 1px solid transparent; border-radius: var(--xk-r); background: transparent;
+  color: var(--xk-ink-2); font: inherit; white-space: nowrap; cursor: pointer;
+  transition: background .12s, color .12s, transform .08s, box-shadow .12s;
+}
+.xk-ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--xk-ink) 7%, transparent); color: var(--xk-ink); }
+.xk-ghost:active:not(:disabled) { background: color-mix(in srgb, var(--xk-ink) 11%, transparent); transform: scale(.96); }
+.xk-ghost.on, .xk-ghost[aria-pressed=true] { color: var(--xk-accent); background: var(--xk-tint); }
+/* Chip: a small pill key for filters and quick picks */
+.xk-chip {
+  display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 11px; box-sizing: border-box;
+  border: 1px solid var(--xk-edge); border-radius: 999px; font: inherit; font-size: .86em; line-height: 1;
+  background: linear-gradient(180deg, var(--xk-key-top), var(--xk-key-bot)); color: var(--xk-ink-2);
+  box-shadow: inset 0 1px 0 var(--xk-hi), var(--xk-drop); cursor: pointer; white-space: nowrap;
+  transition: transform .12s var(--xk-ease), box-shadow .12s var(--xk-ease), border-color .12s, background .12s, color .12s;
+}
+.xk-chip:hover:not(:disabled) { color: var(--xk-ink); border-color: color-mix(in srgb, var(--xk-accent) 45%, var(--xk-edge)); }
+.xk-chip:active:not(:disabled) { box-shadow: var(--xk-sunk); transform: scale(.97); }
+.xk-chip.on, .xk-chip[aria-pressed=true], .xk-chip[aria-selected=true] {
+  background: var(--xk-tint); color: var(--xk-accent); border-color: color-mix(in srgb, var(--xk-accent) 40%, transparent);
+  font-weight: 600; box-shadow: none;
+}
+/* Sizes */
+.xk-sm { --xk-h: 26px; padding-left: 10px; padding-right: 10px; border-radius: 8px; font-size: .9em; }
+.xk-lg { --xk-h: 44px; padding-left: 20px; padding-right: 20px; border-radius: 12px; }
+.xk-wide { width: 100%; }
+.xk-key:disabled, .xk-primary:disabled, .xk-danger:disabled, .xk-chip:disabled, .xk-ghost:disabled,
+[aria-disabled=true]:is(.xk-key, .xk-primary, .xk-danger),
+:where(.xk-auto) :is(button:disabled) { opacity: .55; cursor: default; transform: none; filter: none; }
+.xk-key:focus-visible, .xk-primary:focus-visible, .xk-danger:focus-visible, .xk-chip:focus-visible, .xk-ghost:focus-visible,
+.xk-seg > :focus-visible, .xk-switch:focus-visible, .xk-card:focus-visible {
+  outline: 2px solid var(--xk-accent); outline-offset: 2px;
+}
+
+/* ---- Fields: a shallow well, ring on focus ------------------------------------------- */
+.xk-field,
+:where(.xk-auto) :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=hidden])), textarea, select) {
+  box-sizing: border-box; border: 1px solid var(--xk-edge); border-radius: var(--xk-r);
+  background-color: var(--xk-field); color: var(--xk-ink); box-shadow: var(--xk-field-sunk);
+  font: inherit; padding: 0 10px;
+  transition: border-color .12s, box-shadow .12s, background-color .12s;
+}
+:is(input, select).xk-field,
+:where(.xk-auto) :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=hidden])), select) { height: var(--xk-h); }
+textarea.xk-field, :where(.xk-auto) :is(textarea) { padding: 7px 10px; }
+.xk-field:focus, .xk-field:focus-within,
+:where(.xk-auto) :is(input, textarea, select):focus {
+  border-color: var(--xk-accent); background-color: var(--xk-surface);
+  box-shadow: 0 0 0 3px var(--xk-tint); outline: none;
+}
+.xk-field::placeholder, :where(.xk-auto) ::placeholder { color: var(--xk-muted); opacity: .85; }
+/* A select is a key with a chevron drawn in; the open list keeps the app's colours (xt-motion styles it) */
+select.xk-key, select.xk-field, :where(.xk-auto) :is(select) {
+  appearance: none; -webkit-appearance: none; padding-right: 32px;
+  background-image: var(--xk-chev); background-repeat: no-repeat; background-position: right 11px center;
+}
+select.xk-key {
+  background: var(--xk-chev) no-repeat right 11px center, linear-gradient(180deg, var(--xk-key-top), var(--xk-key-bot));
+  justify-content: flex-start;
+}
+select.xk-key:active { background: var(--xk-chev) no-repeat right 11px center, var(--xk-key-bot); }
+.xk-field option, .xk-key option, :where(.xk-auto) option { background: var(--xk-surface); color: var(--xk-ink); }
+
+/* ---- Segmented switch: a well with the chosen segment raised out of it ---------------- */
+.xk-seg {
+  display: inline-flex; gap: 2px; padding: 2px; box-sizing: border-box;
+  border: 1px solid var(--xk-edge); border-radius: calc(var(--xk-r) + 1px);
+  background: var(--xk-well); box-shadow: var(--xk-sunk);
+}
+.xk-seg > :is(button, a, label) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: calc(var(--xk-h) - 6px); min-height: 0; padding: 0 12px; box-sizing: border-box;
+  border: 0; border-radius: calc(var(--xk-r) - 1px); background: transparent;
+  color: var(--xk-ink-2); font: inherit; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer;
+  text-decoration: none; box-shadow: none;
+  transition: background .12s, box-shadow .12s, color .12s, transform .08s;
+}
+.xk-seg > :is(button, a, label):hover:not(.on, [aria-pressed=true], [aria-selected=true], [aria-current]) {
+  background: color-mix(in srgb, var(--xk-ink) 7%, transparent); color: var(--xk-ink);
+}
+.xk-seg > :is(button, a, label):active { transform: scale(.97); }
+.xk-seg > :is(.on, [aria-pressed=true], [aria-selected=true], [aria-current]:not([aria-current=false])) {
+  background: linear-gradient(180deg, var(--xk-key-top), var(--xk-key-bot)); color: var(--xk-ink); font-weight: 600;
+  box-shadow: inset 0 1px 0 var(--xk-hi), var(--xk-drop);
+}
+.xk-seg > :is(.on, [aria-pressed=true], [aria-selected=true], [aria-current]:not([aria-current=false])) svg { color: var(--xk-accent); }
+.xk-seg.xk-wide { display: flex; } .xk-seg.xk-wide > * { flex: 1; }
+
+/* ---- On/off switch: <input type=checkbox class="xk-switch"> ------------------------ */
+input.xk-switch {
+  appearance: none; -webkit-appearance: none; flex: none; position: relative; margin: 0;
+  width: 36px; height: 20px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: color-mix(in srgb, var(--xk-ink) 22%, transparent); box-shadow: var(--xk-sunk);
+  transition: background .18s var(--xk-ease); vertical-align: middle;
+}
+input.xk-switch::before {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+  transition: transform .2s var(--xk-ease), width .12s;
+}
+input.xk-switch:active::before { width: 20px; }
+input.xk-switch:checked { background: var(--xk-accent); }
+input.xk-switch:checked::before { transform: translateX(16px); }
+input.xk-switch:checked:active::before { transform: translateX(12px); }
+input.xk-switch:disabled { opacity: .5; cursor: default; }
+
+/* ---- Areas ---------------------------------------------------------------------------- */
+/* Card: one surface, hairline edge, 14px radius; clickable cards lift 2px into a floating shadow */
+.xk-card {
+  box-sizing: border-box; border: 1px solid var(--xk-line); border-radius: var(--xk-r-card);
+  background: var(--xk-surface); color: inherit;
+  transition: transform .15s var(--xk-ease), box-shadow .15s var(--xk-ease), border-color .15s;
+}
+:is(a, button, [role=button], [tabindex]).xk-card, .xk-card.xk-lift { text-decoration: none; cursor: pointer; text-align: inherit; font: inherit; }
+:is(a, button, [role=button], [tabindex]).xk-card:hover, .xk-card.xk-lift:hover {
+  transform: translateY(-2px); box-shadow: var(--xk-float);
+  border-color: color-mix(in srgb, var(--xk-accent) 55%, var(--xk-line)); text-decoration: none;
+}
+:is(a, button, [role=button], [tabindex]).xk-card:active, .xk-card.xk-lift:active { transform: translateY(0) scale(.99); transition-duration: .05s; }
+.xk-card.on, .xk-card[aria-selected=true], .xk-card[aria-current=page] { border-color: var(--xk-accent); box-shadow: inset 3px 0 0 var(--xk-accent); }
+/* Well: a quiet sunken group (settings rows, toggles, a nav list) */
+.xk-well { border-radius: calc(var(--xk-r) + 3px); background: var(--xk-well); padding: 4px; }
+/* Nav row in a list or sidebar: rounded, presses in, the current one gets an accent bar */
+.xk-row {
+  display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 10px; box-sizing: border-box;
+  border: 0; border-radius: 8px; background: transparent; color: var(--xk-ink-2); font: inherit; text-align: left;
+  text-decoration: none; cursor: pointer; transition: background .12s, transform .08s, box-shadow .12s, color .12s;
+}
+.xk-row:hover { background: color-mix(in srgb, var(--xk-ink) 6%, transparent); color: var(--xk-ink); text-decoration: none; }
+.xk-row:active { transform: scale(.98); background: color-mix(in srgb, var(--xk-ink) 9%, transparent); }
+.xk-row:is(.on, [aria-current]:not([aria-current=false]), [aria-selected=true]) {
+  color: var(--xk-ink); font-weight: 600; background: var(--xk-surface);
+  box-shadow: inset 3px 0 0 var(--xk-accent), var(--xk-drop);
+}
+
+/* ---- With xt-motion.js the script moves keys (pull, lift, press); CSS keeps the shadows only ---- */
+.xt-motion :is(.xk-key, .xk-primary, .xk-danger):is(:hover, :active),
+.xt-motion :where(.xk-auto) :is(button:where(:not([class]), [class=""]):where(:not(.xk-seg > *)), input:where([type=button], [type=submit], [type=reset]):where(:not(.xk-seg > *))):is(:hover, :active) { transform: none; }
+/* Touch screens: no hover lift sticks after a tap */
+@media (hover: none) {
+  .xk-key:hover, .xk-primary:hover, .xk-danger:hover, .xk-chip:hover,
+  :is(a, button, [role=button], [tabindex]).xk-card:hover, .xk-card.xk-lift:hover { transform: none; }
+  .xk-key:hover:not(:active), .xk-danger:hover:not(:active) { box-shadow: inset 0 1px 0 var(--xk-hi), var(--xk-drop); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xk-key, .xk-primary, .xk-danger, .xk-chip, .xk-ghost, .xk-seg > *, .xk-card, .xk-row,
+  :where(.xk-auto) :is(button, input, select, textarea) { transition: none; transform: none !important; }
+  input.xk-switch, input.xk-switch::before { transition: none; }
+}
+@media (prefers-contrast: more) {
+  .xk-key, .xk-chip, .xk-field, .xk-seg { border-color: currentColor; }
+}

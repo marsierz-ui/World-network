@@ -278,7 +278,8 @@ export function ContactsPage() {
             spellCheck={false}
           />
           <button
-            className={unplacedOnly ? 'toggle active' : 'toggle'}
+            className={unplacedOnly ? 'xk-key toggle on' : 'xk-key toggle'}
+            aria-pressed={unplacedOnly}
             onClick={toggleUnplaced}
             title="Contacts without map coordinates"
           >
@@ -305,14 +306,14 @@ export function ContactsPage() {
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
           </select>
-          <button onClick={() => { setAdding(true); setOpenId(null); }}>+ Add</button>
+          <button className="xk-primary" onClick={() => { setAdding(true); setOpenId(null); }}>+ Add</button>
           {dupCount > 0 && (
-            <button className="toggle" onClick={() => setMerging(true)}>
+            <button className="xk-key" onClick={() => setMerging(true)}>
               Merge dupes {dupCount}
             </button>
           )}
           <button
-            className="danger"
+            className="xk-danger"
             onClick={clearAll}
             disabled={delAll.isPending || contacts.length === 0}
           >
@@ -481,7 +482,7 @@ const ContactRow = memo(function ContactRow({
         <InlineNotes contact={c} onSave={(notes) => onNotes(c.id, notes)} />
       </td>
       <td>
-        <button className="link" onClick={(e) => { e.stopPropagation(); onDelete(c.id); }}>
+        <button className="xk-ghost xk-sm row-delete" onClick={(e) => { e.stopPropagation(); onDelete(c.id); }}>
           delete
         </button>
       </td>

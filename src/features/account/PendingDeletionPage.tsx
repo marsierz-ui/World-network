@@ -9,7 +9,7 @@ export function PendingDeletionPage({ pending }: { pending: PendingDeletion }) {
   const date = new Date(pending.purge_after).toLocaleDateString(undefined, { dateStyle: 'long' });
 
   return (
-    <div className="login">
+    <div className="login xk-auto">
       <h1>Account scheduled for deletion</h1>
       <p className="muted">
         Your data will be permanently deleted on {date}. Until then nothing has been removed, and
@@ -19,11 +19,11 @@ export function PendingDeletionPage({ pending }: { pending: PendingDeletion }) {
         Google sync was switched off when you asked for deletion. After restoring, turn it back on
         in Settings.
       </p>
-      <button onClick={() => restore.mutate()} disabled={restore.isPending}>
+      <button className="xk-primary" onClick={() => restore.mutate()} disabled={restore.isPending}>
         {restore.isPending ? 'Restoring...' : 'Restore my account'}
       </button>
       {restore.isError && <div className="error">{restore.error.message}</div>}
-      <button className="link" onClick={signOut}>Sign out</button>
+      <button className="xk-ghost" onClick={signOut}>Sign out</button>
     </div>
   );
 }

@@ -82,7 +82,7 @@ function Editor({
             {look.local && look.local !== 'none' && look.localFlag && <FlagCloud key={look.localFlag} flag={look.localFlag} size={compact ? 1.6 : 2} />}
           </span>
         </div>
-        <button type="button" className="cb-random" onClick={() => set({ ...randomLook(look.country), local: look.local, localFlag: look.localFlag })}>
+        <button type="button" className="cb-random xk-key xk-lg" onClick={() => set({ ...randomLook(look.country), local: look.local, localFlag: look.localFlag })}>
           Surprise me
         </button>
       </div>
@@ -180,7 +180,7 @@ function Editor({
         <div className="cb-actions">
           <button
             type="button"
-            className="cb-save"
+            className="cb-save xk-primary xk-lg"
             disabled={save.isPending}
             onClick={() =>
               save.mutate(look, {

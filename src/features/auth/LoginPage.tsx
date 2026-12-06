@@ -182,14 +182,14 @@ export function LoginPage() {
             <DemoMap city={city} onPick={setCity} />
           </div>
 
-          <aside className="lp-sign" id="signin">
+          <aside className="lp-sign xk-auto" id="signin">
             <h2>{mode === 'in' ? 'Open your map' : 'Create your account'}</h2>
             {pendingInvite() && (
               <p className="invite-note">
                 You have been invited to connect. Sign in or create an account to see the invite.
               </p>
             )}
-            <button className="btn-google" onClick={signInWithGoogle}>
+            <button className="btn-google xk-key xk-lg xk-wide" onClick={signInWithGoogle}>
               Continue with Google
             </button>
             <p className="muted small">
@@ -215,11 +215,11 @@ export function LoginPage() {
                 required
               />
               {error && <div className="error">{error}</div>}
-              <button type="submit" disabled={busy}>
+              <button type="submit" className="xk-primary xk-lg xk-wide" disabled={busy}>
                 {mode === 'in' ? 'Sign in' : 'Create account'}
               </button>
             </form>
-            <button className="link" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
+            <button className="xk-ghost" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
               {mode === 'in' ? 'Need an account? Sign up' : 'Have an account? Sign in'}
             </button>
           </aside>

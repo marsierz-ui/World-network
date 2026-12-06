@@ -23,7 +23,7 @@ export function DeleteAccountCard() {
   }
 
   return (
-    <div className="connection-card">
+    <div className="connection-card xk-card">
       <div className="conn-head">
         <div>
           <strong>Delete my account</strong>
@@ -38,7 +38,7 @@ export function DeleteAccountCard() {
         Type {CONFIRM_WORD} to confirm
         <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
       </label>
-      <button onClick={submit} disabled={typed !== CONFIRM_WORD || request.isPending}>
+      <button className="xk-danger" onClick={submit} disabled={typed !== CONFIRM_WORD || request.isPending}>
         {request.isPending ? 'Working...' : 'Delete my account'}
       </button>
       {request.isError && <div className="error">{request.error.message}</div>}

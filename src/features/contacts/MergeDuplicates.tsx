@@ -8,11 +8,11 @@ export function MergeDuplicates({ contacts, onClose }: { contacts: Contact[]; on
   const groups = useMemo(() => findDuplicateGroups(contacts), [contacts]);
 
   return (
-    <div className="picker-backdrop" onClick={onClose}>
+    <div className="picker-backdrop xk-auto" onClick={onClose}>
       <div className="merge-modal" onClick={(e) => e.stopPropagation()}>
         <div className="picker-head">
           <strong>Merge duplicate contacts</strong>
-          <button className="link" onClick={onClose}>close</button>
+          <button className="xk-key xk-sm" onClick={onClose}>Close</button>
         </div>
         {groups.length === 0 ? (
           <div className="muted page-pad">No likely duplicates found (matched by email or name).</div>
@@ -42,7 +42,7 @@ function MergeGroup({
   const dups = group.filter((c) => c.id !== survivorId);
 
   return (
-    <div className="merge-group">
+    <div className="merge-group xk-card">
       <div className="merge-rows">
         {group.map((c) => (
           <label key={c.id} className={`merge-row ${c.id === survivorId ? 'keep' : ''}`}>
@@ -55,6 +55,7 @@ function MergeGroup({
         ))}
       </div>
       <button
+        className="xk-primary"
         disabled={busy}
         onClick={() => dups.forEach((d) => onMerge(survivor, d))}
       >

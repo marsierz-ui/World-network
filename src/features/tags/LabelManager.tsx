@@ -50,13 +50,13 @@ export function LabelManager() {
   return (
     <div className="label-manager">
       {parents.map((p) => (
-        <div key={p.id} className="lm-group">
+        <div key={p.id} className="lm-group xk-well">
           <div className="lm-parent">
             <span className="lm-swatch" style={{ background: p.color }} />
             <strong>{p.name}</strong>
             <span className="muted">{childrenOf.get(p.id)!.length} sublabels</span>
             <button
-              className="link"
+              className="xk-ghost xk-sm"
               onClick={() => {
                 if (confirm(`Ungroup "${p.name}"? Sublabels become top-level again.`)) {
                   for (const c of childrenOf.get(p.id)!) {
@@ -104,7 +104,7 @@ export function LabelManager() {
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <button onClick={doGroup} disabled={picked.size < 2 || !name.trim() || group.isPending}>
+        <button className="xk-key" onClick={doGroup} disabled={picked.size < 2 || !name.trim() || group.isPending}>
           {group.isPending ? 'Grouping...' : `Group ${picked.size || ''} selected`}
         </button>
       </div>

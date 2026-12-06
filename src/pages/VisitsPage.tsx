@@ -71,9 +71,9 @@ function ContactActions({ contact, text, subject }: { contact: Contact; text: st
   const wa = contact.phone ? whatsappUrl(contact.phone, text) : null;
   return (
     <span className="person-actions">
-      {contact.primary_email && <a href={mailUrl(contact.primary_email, [], subject, text)}>Email</a>}
-      {wa && <a href={wa} target="_blank" rel="noreferrer">WhatsApp</a>}
-      {contact.phone && <a href={smsUrl(contact.phone, text)}>SMS</a>}
+      {contact.primary_email && <a className="xk-key xk-sm" href={mailUrl(contact.primary_email, [], subject, text)}>Email</a>}
+      {wa && <a className="xk-key xk-sm" href={wa} target="_blank" rel="noreferrer">WhatsApp</a>}
+      {contact.phone && <a className="xk-key xk-sm" href={smsUrl(contact.phone, text)}>SMS</a>}
     </span>
   );
 }
@@ -97,7 +97,7 @@ function Inbox({ contacts, links }: { contacts: Contact[]; links?: Map<string, C
   };
 
   return (
-    <section className="import-card">
+    <section className="import-card xk-card">
       <h3>Visiting you</h3>
       <div className="people-list">
         {notices.map((n) => {
@@ -112,7 +112,7 @@ function Inbox({ contacts, links }: { contacts: Contact[]; links?: Map<string, C
               {n.message && <div className="notice-text">{n.message}</div>}
               <div className="person-row">
                 {contact && <ContactActions contact={contact} text={reply} subject="Catching up" />}
-                <button className="link" onClick={() => remove.mutate(n.id)}>Dismiss</button>
+                <button className="xk-ghost xk-sm" onClick={() => remove.mutate(n.id)}>Dismiss</button>
               </div>
             </div>
           );
@@ -226,7 +226,7 @@ function Planner({
   );
 
   return (
-    <section className="import-card">
+    <section className="import-card xk-card">
       <h3>Who do I know there?</h3>
       {!locationOn && (
         <p className="muted">
@@ -259,7 +259,7 @@ function Planner({
       </div>
       {here && here.city !== place?.city && (
         <button
-          className="link"
+          className="xk-key xk-sm align-start"
           onClick={() => {
             setPlace(here);
             setCityText(here.city);
@@ -295,11 +295,11 @@ function Planner({
                 <textarea rows={3} value={message} onChange={(e) => setCustom(e.target.value)} />
               </label>
               <div className="actions-row">
-                <button onClick={notify} disabled={picked.size === 0 || send.isPending}>
+                <button className="xk-primary" onClick={notify} disabled={picked.size === 0 || send.isPending}>
                   {send.isPending ? 'Sending...' : `Let ${picked.size || ''} know I am visiting`}
                 </button>
                 {picked.size > 0 && (
-                  <button className="link" onClick={() => setPicked(new Set())}>Clear</button>
+                  <button className="xk-key" onClick={() => setPicked(new Set())}>Clear</button>
                 )}
               </div>
               <p className="muted small">
@@ -334,7 +334,7 @@ function PeopleGroup({
         <strong>
           {title} <span className="muted">({list.length})</span>
         </strong>
-        <button className="link" onClick={onAll}>Select all</button>
+        <button className="xk-ghost xk-sm" onClick={onAll}>Select all</button>
       </div>
       <div className="people-list">{list.map(row)}</div>
     </div>
@@ -351,7 +351,7 @@ function Whereabouts({
   if (!locations?.size) return null;
   const rows = contacts.filter((c) => locations.has(c.id));
   return (
-    <section className="import-card">
+    <section className="import-card xk-card">
       <h3>Where connected members are</h3>
       <p className="muted">Members who share their city with the people they are connected to.</p>
       <div className="people-list">

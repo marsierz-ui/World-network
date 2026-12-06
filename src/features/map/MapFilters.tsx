@@ -25,15 +25,17 @@ export function MapFilters({ tags, countriesPresent }: { tags: Tag[]; countriesP
 
   return (
     <div className="map-filters">
-      <div className="view-toggle">
+      <div className="view-toggle xk-seg xk-wide">
         <button
-          className={viewMode === 'cosmopolitan' ? 'seg active' : 'seg'}
+          className="seg"
+          aria-pressed={viewMode === 'cosmopolitan'}
           onClick={() => setViewMode('cosmopolitan')}
         >
           Cosmopolitan
         </button>
         <button
-          className={viewMode === 'homelover' ? 'seg active' : 'seg'}
+          className="seg"
+          aria-pressed={viewMode === 'homelover'}
           onClick={() => setViewMode('homelover')}
         >
           Homelover
@@ -42,16 +44,18 @@ export function MapFilters({ tags, countriesPresent }: { tags: Tag[]; countriesP
 
       <div className="filter-group">
         <div className="section-label">Place by</div>
-        <div className="view-toggle">
+        <div className="view-toggle xk-seg xk-wide">
           <button
-            className={locationBasis === 'current' ? 'seg active' : 'seg'}
+            className="seg"
+            aria-pressed={locationBasis === 'current'}
             onClick={() => setLocationBasis('current')}
             title="Where each contact lives now"
           >
             Current
           </button>
           <button
-            className={locationBasis === 'origin' ? 'seg active' : 'seg'}
+            className="seg"
+            aria-pressed={locationBasis === 'origin'}
             onClick={() => setLocationBasis('origin')}
             title="Where each contact is originally from"
           >
@@ -68,16 +72,18 @@ export function MapFilters({ tags, countriesPresent }: { tags: Tag[]; countriesP
 
       <div className="filter-group">
         <div className="section-label">Colour dots by</div>
-        <div className="view-toggle">
+        <div className="view-toggle xk-seg xk-wide">
           <button
-            className={colorBy === 'category' ? 'seg active' : 'seg'}
+            className="seg"
+            aria-pressed={colorBy === 'category'}
             onClick={() => setColorBy('category')}
             title="Work / private / other, or the sublabel under a filtered label"
           >
             Category
           </button>
           <button
-            className={colorBy === 'flag' ? 'seg active' : 'seg'}
+            className="seg"
+            aria-pressed={colorBy === 'flag'}
             onClick={() => setColorBy('flag')}
             title="The flag of the country the dot sits in"
           >
@@ -109,7 +115,7 @@ export function MapFilters({ tags, countriesPresent }: { tags: Tag[]; countriesP
         <div className="section-label">
           Countries
           {countries.size > 0 && (
-            <button className="link filter-clear" onClick={clearCountries}>clear</button>
+            <button className="filter-clear xk-ghost xk-sm" onClick={clearCountries}>clear</button>
           )}
         </div>
         {countries.size > 0 && (
@@ -117,7 +123,7 @@ export function MapFilters({ tags, countriesPresent }: { tags: Tag[]; countriesP
             {[...countries].map((code) => (
               <span key={code} className="chip">
                 {COUNTRY_BY_CODE.get(code)?.name ?? code}
-                <button className="x" onClick={() => toggleCountry(code)} title="Remove">x</button>
+                <button className="x xk-ghost" onClick={() => toggleCountry(code)} title="Remove">x</button>
               </span>
             ))}
           </div>
