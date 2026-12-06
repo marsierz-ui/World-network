@@ -28,7 +28,8 @@
    Use: put the classes on elements (.xk-key, .xk-primary, .xk-ghost, .xk-danger, .xk-chip, .xk-field,
    .xk-seg, .xk-switch, .xk-card, .xk-well), or let a whole region adopt the look with .xk-auto, which
    styles the plain <button>, <input>, <select> and <textarea> inside it at zero specificity, so any class
-   rule of the app still wins. Load order: the app's CSS, then xt-motion.css, then this file. */
+   rule of the app still wins (.xk-auto weighs nothing; only the element counts, so it beats the app's bare
+   element rules such as button {...}, and loses to any class rule). It only styles buttons without a class. Load order: the app's CSS, then xt-motion.css, then this file. */
 
 :where(:root) {
   --xk-accent: var(--accent, #894095);
@@ -80,7 +81,7 @@
 
 /* ---- Keys ---------------------------------------------------------------------------- */
 .xk-key, .xk-primary, .xk-danger,
-.xk-auto :where(button:is(:not([class]), [class=""]):not(.xk-seg > *), input:is([type=button], [type=submit], [type=reset]):not(.xk-seg > *)) {
+:where(.xk-auto) :is(button:where(:not([class]), [class=""]):where(:not(.xk-seg > *)), input:where([type=button], [type=submit], [type=reset]):where(:not(.xk-seg > *))) {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   box-sizing: border-box; height: var(--xk-h); min-height: 0; padding: 0 14px;
   border: 1px solid var(--xk-edge); border-radius: var(--xk-r);
@@ -91,21 +92,26 @@
   transition: transform .12s var(--xk-ease), box-shadow .12s var(--xk-ease), border-color .12s, background .12s, filter .12s;
   -webkit-tap-highlight-color: transparent;
 }
-.xk-key svg, .xk-auto :where(button:is(:not([class]), [class=""]):not(.xk-seg > *)) svg { color: var(--xk-accent); flex: none; }
+.xk-key svg, :where(.xk-auto) :is(button:where(:not([class]), [class=""]):where(:not(.xk-seg > *))) svg { color: var(--xk-accent); flex: none; }
 .xk-key:hover:not(:disabled, [aria-disabled=true]),
 .xk-danger:hover:not(:disabled, [aria-disabled=true]),
-.xk-auto :where(button:is(:not([class]), [class=""]):not(.xk-seg > *), input:is([type=button], [type=submit], [type=reset]):not(.xk-seg > *)):hover:not(:disabled) {
+:where(.xk-auto) :is(button:where(:not([class]), [class=""]):where(:not(.xk-seg > *)), input:where([type=button], [type=submit], [type=reset]):where(:not(.xk-seg > *))):hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--xk-accent) 45%, var(--xk-edge));
   box-shadow: inset 0 1px 0 var(--xk-hi), var(--xk-lift);
   transform: translateY(-1px);
 }
 .xk-key:active:not(:disabled, [aria-disabled=true]),
 .xk-danger:active:not(:disabled, [aria-disabled=true]),
-.xk-auto :where(button:is(:not([class]), [class=""]):not(.xk-seg > *), input:is([type=button], [type=submit], [type=reset]):not(.xk-seg > *)):active:not(:disabled) {
+:where(.xk-auto) :is(button:where(:not([class]), [class=""]):where(:not(.xk-seg > *)), input:where([type=button], [type=submit], [type=reset]):where(:not(.xk-seg > *))):active:not(:disabled) {
   background: var(--xk-key-bot);
   box-shadow: var(--xk-sunk);
   transform: translateY(1px) scale(.98);
   transition-duration: .05s;
+}
+/* Latched: a key that stays on (a filter that is active) sits pressed in, in the pale accent */
+.xk-key:is(.on, [aria-pressed=true]) {
+  background: var(--xk-tint); color: var(--xk-accent); font-weight: 600;
+  border-color: color-mix(in srgb, var(--xk-accent) 40%, var(--xk-edge)); box-shadow: var(--xk-sunk);
 }
 /* Primary: the same key in the accent colour */
 .xk-primary {
@@ -130,7 +136,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-width: var(--xk-h); height: var(--xk-h); padding: 0 8px; box-sizing: border-box;
   border: 1px solid transparent; border-radius: var(--xk-r); background: transparent;
-  color: var(--xk-ink-2); font: inherit; cursor: pointer;
+  color: var(--xk-ink-2); font: inherit; white-space: nowrap; cursor: pointer;
   transition: background .12s, color .12s, transform .08s, box-shadow .12s;
 }
 .xk-ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--xk-ink) 7%, transparent); color: var(--xk-ink); }
@@ -156,7 +162,7 @@
 .xk-wide { width: 100%; }
 .xk-key:disabled, .xk-primary:disabled, .xk-danger:disabled, .xk-chip:disabled, .xk-ghost:disabled,
 [aria-disabled=true]:is(.xk-key, .xk-primary, .xk-danger),
-.xk-auto :where(button:disabled) { opacity: .55; cursor: default; transform: none; filter: none; }
+:where(.xk-auto) :is(button:disabled) { opacity: .55; cursor: default; transform: none; filter: none; }
 .xk-key:focus-visible, .xk-primary:focus-visible, .xk-danger:focus-visible, .xk-chip:focus-visible, .xk-ghost:focus-visible,
 .xk-seg > :focus-visible, .xk-switch:focus-visible, .xk-card:focus-visible {
   outline: 2px solid var(--xk-accent); outline-offset: 2px;
@@ -164,23 +170,23 @@
 
 /* ---- Fields: a shallow well, ring on focus ------------------------------------------- */
 .xk-field,
-.xk-auto :where(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=hidden]), textarea, select) {
+:where(.xk-auto) :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=hidden])), textarea, select) {
   box-sizing: border-box; border: 1px solid var(--xk-edge); border-radius: var(--xk-r);
   background-color: var(--xk-field); color: var(--xk-ink); box-shadow: var(--xk-field-sunk);
   font: inherit; padding: 0 10px;
   transition: border-color .12s, box-shadow .12s, background-color .12s;
 }
 :is(input, select).xk-field,
-.xk-auto :where(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=hidden]), select) { height: var(--xk-h); }
-textarea.xk-field, .xk-auto :where(textarea) { padding: 7px 10px; }
+:where(.xk-auto) :is(input:where(:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=hidden])), select) { height: var(--xk-h); }
+textarea.xk-field, :where(.xk-auto) :is(textarea) { padding: 7px 10px; }
 .xk-field:focus, .xk-field:focus-within,
-.xk-auto :where(input, textarea, select):focus {
+:where(.xk-auto) :is(input, textarea, select):focus {
   border-color: var(--xk-accent); background-color: var(--xk-surface);
   box-shadow: 0 0 0 3px var(--xk-tint); outline: none;
 }
-.xk-field::placeholder, .xk-auto ::placeholder { color: var(--xk-muted); opacity: .85; }
+.xk-field::placeholder, :where(.xk-auto) ::placeholder { color: var(--xk-muted); opacity: .85; }
 /* A select is a key with a chevron drawn in; the open list keeps the app's colours (xt-motion styles it) */
-select.xk-key, select.xk-field, .xk-auto :where(select) {
+select.xk-key, select.xk-field, :where(.xk-auto) :is(select) {
   appearance: none; -webkit-appearance: none; padding-right: 32px;
   background-image: var(--xk-chev); background-repeat: no-repeat; background-position: right 11px center;
 }
@@ -189,7 +195,7 @@ select.xk-key {
   justify-content: flex-start;
 }
 select.xk-key:active { background: var(--xk-chev) no-repeat right 11px center, var(--xk-key-bot); }
-.xk-field option, .xk-key option, .xk-auto option { background: var(--xk-surface); color: var(--xk-ink); }
+.xk-field option, .xk-key option, :where(.xk-auto) option { background: var(--xk-surface); color: var(--xk-ink); }
 
 /* ---- Segmented switch: a well with the chosen segment raised out of it ---------------- */
 .xk-seg {
@@ -265,7 +271,7 @@ input.xk-switch:disabled { opacity: .5; cursor: default; }
 
 /* ---- With xt-motion.js the script moves keys (pull, lift, press); CSS keeps the shadows only ---- */
 .xt-motion :is(.xk-key, .xk-primary, .xk-danger):is(:hover, :active),
-.xt-motion .xk-auto :where(button:is(:not([class]), [class=""]):not(.xk-seg > *), input:is([type=button], [type=submit], [type=reset]):not(.xk-seg > *)):is(:hover, :active) { transform: none; }
+.xt-motion :where(.xk-auto) :is(button:where(:not([class]), [class=""]):where(:not(.xk-seg > *)), input:where([type=button], [type=submit], [type=reset]):where(:not(.xk-seg > *))):is(:hover, :active) { transform: none; }
 /* Touch screens: no hover lift sticks after a tap */
 @media (hover: none) {
   .xk-key:hover, .xk-primary:hover, .xk-danger:hover, .xk-chip:hover,
@@ -274,7 +280,7 @@ input.xk-switch:disabled { opacity: .5; cursor: default; }
 }
 @media (prefers-reduced-motion: reduce) {
   .xk-key, .xk-primary, .xk-danger, .xk-chip, .xk-ghost, .xk-seg > *, .xk-card, .xk-row,
-  .xk-auto :where(button, input, select, textarea) { transition: none; transform: none !important; }
+  :where(.xk-auto) :is(button, input, select, textarea) { transition: none; transform: none !important; }
   input.xk-switch, input.xk-switch::before { transition: none; }
 }
 @media (prefers-contrast: more) {
