@@ -5,7 +5,7 @@
 // (feedback-loop console-db/migrations/20261207090000_feedback.sql).
 
 const URL_ = 'https://ifrdhajmkcwucbclqvxd.supabase.co';
-const KEY = '__CONSOLE_PUBLISHABLE_KEY__';
+const KEY = 'sb_publishable_qpVsAcs0vYHKAI4lkv_58w_zP1SfxuC';
 const ACCOUNT = 'dioviawozcypzzowgoyk'; // CrowdTrails sign-in project
 
 function headers(extra: Record<string, string>): Record<string, string> {
@@ -32,18 +32,20 @@ export async function sendToConsole(note: {
   text: string;
   page: string;
   email: string | null;
-  picture: Blob | null;
+  pictures: Blob[];
 }): Promise<void> {
-  let path: string | null = null;
-  if (note.picture) {
-    path = `anon/${crypto.randomUUID()}.jpg`;
-    const up = await fetch(`${URL_}/storage/v1/object/feedback/${path}`, {
-      method: 'POST',
-      headers: headers({ 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }),
-      body: note.picture,
-    });
-    if (!up.ok) await failText(up);
-  }
+  const paths = await Promise.all(
+    note.pictures.map(async (picture) => {
+      const path = `anon/${crypto.randomUUID()}.jpg`;
+      const up = await fetch(`${URL_}/storage/v1/object/feedback/${path}`, {
+        method: 'POST',
+        headers: headers({ 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }),
+        body: picture,
+      });
+      if (!up.ok) await failText(up);
+      return path;
+    }),
+  );
   const res = await fetch(`${URL_}/rest/v1/rpc/submit_public_feedback`, {
     method: 'POST',
     headers: headers({ 'Content-Type': 'application/json' }),
@@ -53,7 +55,8 @@ export async function sendToConsole(note: {
       p_page: note.page.slice(0, 500),
       p_user_agent: navigator.userAgent.slice(0, 400),
       p_viewport: `${window.innerWidth}x${window.innerHeight}@${window.devicePixelRatio || 1}`,
-      p_screenshot_path: path,
+      p_screenshot_path: paths[0] ?? null,
+      p_more_paths: paths.length > 1 ? paths.slice(1) : null,
       p_contact: note.email,
       p_account: note.email ? ACCOUNT : null,
     }),

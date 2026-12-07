@@ -1295,6 +1295,9 @@ html.lg-refract .visit-banner.lg, html.lg-refract .lp-nav.scrolled.lg {
 .fbk-box { display: flex; flex-direction: column; gap: 8px; }
 .fbk-box textarea { width: 100%; }
 /* A tall page is shown scaled to the box width and scrolls inside it. */
+.fbk-files { display: flex; gap: 10px; flex-wrap: wrap; }
+.fbk-file { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.fbk-file img { display: block; width: 96px; height: 72px; object-fit: cover; border: 1px solid var(--border); border-radius: 6px; background: var(--panel-2); }
 .fbk-shot { display: block; max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2); }
 .fbk-shot img { display: block; width: 100%; height: auto; }
 .fbk-shot-admin { max-width: 360px; max-height: 200px; margin: 6px 0; }

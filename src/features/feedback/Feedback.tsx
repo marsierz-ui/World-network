@@ -10,6 +10,7 @@ import { captureArea, captureFullPage, FEEDBACK_UI_ATTR, type Area, type Shot } 
 
 const STATUSES: FeedbackStatus[] = ['new', 'triaged', 'approved', 'dispatched', 'done', 'wontfix'];
 const BUCKET = 'feedback'; // the old inbox's pictures (read by FeedbackInbox)
+const MAX_FILES = 3; // pictures the user adds besides the screenshot
 const uiAttr = { [FEEDBACK_UI_ATTR]: '' };
 
 type Phase = 'idle' | 'selecting' | 'capturing' | 'editing';
@@ -31,41 +32,65 @@ export function FeedbackButton() {
   const { pathname } = useLocation();
   const [phase, setPhase] = useState<Phase>('idle');
   const [text, setText] = useState('');
-  const [shot, setShot] = useState<(Shot & { url: string; whole: boolean; uploaded?: boolean }) | null>(null);
-  const [uploadFailed, setUploadFailed] = useState(false);
+  const [shot, setShot] = useState<(Shot & { url: string; whole: boolean }) | null>(null);
+  // Pictures the user already has: chosen as files or pasted (up to MAX_FILES).
+  const [files, setFiles] = useState<{ blob: Blob; url: string }[]>([]);
+  const [fileNote, setFileNote] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
   const [shotError, setShotError] = useState(false);
   const [includeShot, setIncludeShot] = useState(true);
 
-  function replaceShot(next: Shot | null, whole = false, uploaded = false) {
+  function replaceShot(next: Shot | null, whole = false) {
     setShot((prev) => {
       if (prev) URL.revokeObjectURL(prev.url);
-      return next ? { ...next, whole, uploaded, url: URL.createObjectURL(next.blob) } : null;
+      return next ? { ...next, whole, url: URL.createObjectURL(next.blob) } : null;
     });
+  }
+
+  function dropFiles() {
+    setFiles((prev) => {
+      prev.forEach((f) => URL.revokeObjectURL(f.url));
+      return [];
+    });
+    setFileNote('');
   }
 
   function pickFile() {
     fileInput.current?.click();
   }
 
-  async function onFile(file: File | undefined) {
-    if (!file) return;
-    try {
-      replaceShot({ blob: await fileToPicture(file), cropped: false }, false, true);
-      setShotError(false);
-      setUploadFailed(false);
-      setIncludeShot(true);
-    } catch {
-      replaceShot(null);
-      setUploadFailed(true);
+  async function addFiles(list: File[]) {
+    if (!list.length) return;
+    const room = MAX_FILES - files.length;
+    const take = list.slice(0, Math.max(0, room));
+    const notes: string[] = [];
+    if (list.length > take.length) notes.push(`Up to ${MAX_FILES} pictures can be added.`);
+    const made: { blob: Blob; url: string }[] = [];
+    for (const f of take) {
+      try {
+        const blob = await fileToPicture(f);
+        made.push({ blob, url: URL.createObjectURL(blob) });
+      } catch {
+        notes.push('A file could not be read as a picture.');
+      }
     }
+    setFiles((prev) => [...prev, ...made].slice(0, MAX_FILES));
+    setFileNote(notes.join(' '));
     setPhase('editing');
+  }
+
+  function removeFile(i: number) {
+    setFiles((prev) => {
+      const gone = prev[i];
+      if (gone) URL.revokeObjectURL(gone.url);
+      return prev.filter((_, j) => j !== i);
+    });
+    setFileNote('');
   }
 
   function choose() {
     replaceShot(null);
     setShotError(false);
-    setUploadFailed(false);
     setPhase('selecting');
   }
 
@@ -93,7 +118,7 @@ export function FeedbackButton() {
         text: text.trim(),
         page: pathname,
         email: u.user?.email ?? null,
-        picture: includeShot && shot ? shot.blob : null,
+        pictures: [...(includeShot && shot ? [shot.blob] : []), ...files.map((f) => f.blob)],
       });
     },
     onSuccess: () => setText(''),
@@ -109,6 +134,7 @@ export function FeedbackButton() {
     setPhase('idle');
     send.reset();
     replaceShot(null);
+    dropFiles();
   }
 
   useEffect(() => {
@@ -116,11 +142,25 @@ export function FeedbackButton() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();
     };
+    // A picture pasted (Ctrl+V / Cmd+V, or Paste on a phone) is added like a chosen file.
+    const onPaste = (e: ClipboardEvent) => {
+      const pasted = Array.from(e.clipboardData?.items ?? [])
+        .filter((it) => it.kind === 'file' && it.type.startsWith('image/'))
+        .map((it) => it.getAsFile())
+        .filter((f): f is File => !!f);
+      if (!pasted.length) return; // plain text goes into the note as usual
+      e.preventDefault();
+      void addFiles(pasted);
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-    // close only touches state setters
+    document.addEventListener('paste', onPaste);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('paste', onPaste);
+    };
+    // close and addFiles only touch state setters (addFiles reads files for the limit)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase]);
+  }, [phase, files.length]);
 
   return (
     <>
@@ -131,11 +171,12 @@ export function FeedbackButton() {
         ref={fileInput}
         type="file"
         accept="image/*"
+        multiple
         hidden
         onChange={(e) => {
-          const f = e.target.files?.[0];
+          const list = Array.from(e.target.files ?? []);
           e.target.value = '';
-          void onFile(f);
+          void addFiles(list);
         }}
       />
       {phase === 'selecting' &&
@@ -188,7 +229,7 @@ export function FeedbackButton() {
                         rel="noreferrer"
                         title="Open the full picture"
                       >
-                        <img src={shot.url} alt={shot.uploaded ? 'Your picture' : shot.whole ? 'Screenshot of the whole page' : 'Screenshot of the chosen area'} />
+                        <img src={shot.url} alt={shot.whole ? 'Screenshot of the whole page' : 'Screenshot of the chosen area'} />
                       </a>
                       <div className="fbk-row">
                         <label className="fbk-chk">
@@ -199,8 +240,8 @@ export function FeedbackButton() {
                           />
                           {shot.whole ? 'Include this picture of the whole page' : 'Include this picture'}
                         </label>
-                        <button className="link" onClick={shot.uploaded ? pickFile : choose}>
-                          {shot.uploaded ? 'Another picture' : 'Choose again'}
+                        <button className="link" onClick={choose}>
+                          Choose again
                         </button>
                       </div>
                       {shot.cropped && (
@@ -221,25 +262,39 @@ export function FeedbackButton() {
                       </button>
                     </p>
                   )}
-                  {uploadFailed && !shot && (
-                    <p className="muted fbk-note">
-                      That file could not be read as a picture; you can still send a note.{' '}
-                      <button className="link" onClick={pickFile}>
-                        Try another
-                      </button>
-                    </p>
+                  {files.length > 0 && (
+                    <div className="fbk-files">
+                      {files.map((f, i) => (
+                        <div key={f.url} className="fbk-file">
+                          <a href={f.url} target="_blank" rel="noreferrer" title="Open the picture">
+                            <img src={f.url} alt={`Your picture ${i + 1}`} />
+                          </a>
+                          <button className="link" onClick={() => removeFile(i)} aria-label={`Remove picture ${i + 1}`}>
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   )}
-                  {!shot && !shotError && !uploadFailed && (
-                    <p className="muted fbk-note">
-                      <button className="link" onClick={choose}>
-                        Add a picture
-                      </button>{' '}
-                      or{' '}
-                      <button className="link" onClick={pickFile}>
-                        upload one
-                      </button>
-                    </p>
-                  )}
+                  <p className="muted fbk-note">
+                    {!shot && !shotError && (
+                      <>
+                        <button className="link" onClick={choose}>
+                          Take a screenshot
+                        </button>
+                        {' · '}
+                      </>
+                    )}
+                    {files.length < MAX_FILES && (
+                      <>
+                        <button className="link" onClick={pickFile}>
+                          Choose files
+                        </button>
+                        {' · or paste a picture'}
+                      </>
+                    )}
+                  </p>
+                  {fileNote && <p className="error fbk-note">{fileNote}</p>}
                   <textarea
                     rows={5}
                     maxLength={5000}
@@ -324,11 +379,11 @@ function AreaPicker(props: {
         <div className="fbk-sel-rect" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />
       )}
       <div className="fbk-sel-hint" role="dialog" aria-label="Choose what the picture shows" onPointerDown={stop} onPointerUp={stop}>
-        <span>Drag over the part you mean, or tap for the whole screen.</span>
+        <span>Drag over the part you mean, or tap for the whole screen. You can also paste a picture.</span>
         <button className="primary" onClick={props.onWhole}>
           Whole page
         </button>
-        <button onClick={props.onUpload}>Upload a picture</button>
+        <button onClick={props.onUpload}>Choose files</button>
         <button onClick={props.onNone}>No picture</button>
         <button onClick={props.onCancel}>Cancel</button>
       </div>
