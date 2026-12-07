@@ -5,17 +5,20 @@ import { useLocation } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { APP_SLUG } from '../../lib/app';
 import type { Feedback, FeedbackStatus } from '../../lib/database.types';
+import { fileToPicture, sendToConsole } from './consoleDb';
 import { captureArea, captureFullPage, FEEDBACK_UI_ATTR, type Area, type Shot } from './captureScreenshot';
 
 const STATUSES: FeedbackStatus[] = ['new', 'triaged', 'approved', 'dispatched', 'done', 'wontfix'];
-const BUCKET = 'feedback';
+const BUCKET = 'feedback'; // the old inbox's pictures (read by FeedbackInbox)
 const uiAttr = { [FEEDBACK_UI_ATTR]: '' };
 
 type Phase = 'idle' | 'selecting' | 'capturing' | 'editing';
 
 // Sidebar entry: a note to whoever runs the app, with the page and device it
-// was written on, and a picture. The sender is filled in by the database, not
-// by the client.
+// was written on, and a picture. It goes to the xTrails console database
+// (consoleDb.ts) like every other app's feedback, with the signed-in
+// account's address for the reply. A picture the user already has can be
+// uploaded instead of a screenshot.
 //
 // A press first dims the page and the user drags a box (mouse or finger) over
 // the part the note is about; a tap takes the visible screen, Whole page takes
@@ -28,20 +31,41 @@ export function FeedbackButton() {
   const { pathname } = useLocation();
   const [phase, setPhase] = useState<Phase>('idle');
   const [text, setText] = useState('');
-  const [shot, setShot] = useState<(Shot & { url: string; whole: boolean }) | null>(null);
+  const [shot, setShot] = useState<(Shot & { url: string; whole: boolean; uploaded?: boolean }) | null>(null);
+  const [uploadFailed, setUploadFailed] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [shotError, setShotError] = useState(false);
   const [includeShot, setIncludeShot] = useState(true);
 
-  function replaceShot(next: Shot | null, whole = false) {
+  function replaceShot(next: Shot | null, whole = false, uploaded = false) {
     setShot((prev) => {
       if (prev) URL.revokeObjectURL(prev.url);
-      return next ? { ...next, whole, url: URL.createObjectURL(next.blob) } : null;
+      return next ? { ...next, whole, uploaded, url: URL.createObjectURL(next.blob) } : null;
     });
+  }
+
+  function pickFile() {
+    fileInput.current?.click();
+  }
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      replaceShot({ blob: await fileToPicture(file), cropped: false }, false, true);
+      setShotError(false);
+      setUploadFailed(false);
+      setIncludeShot(true);
+    } catch {
+      replaceShot(null);
+      setUploadFailed(true);
+    }
+    setPhase('editing');
   }
 
   function choose() {
     replaceShot(null);
     setShotError(false);
+    setUploadFailed(false);
     setPhase('selecting');
   }
 
@@ -63,27 +87,14 @@ export function FeedbackButton() {
 
   const send = useMutation({
     mutationFn: async () => {
-      let screenshotPath: string | null = null;
-      if (includeShot && shot) {
-        const { data: u } = await supabase.auth.getUser();
-        if (!u.user) throw new Error('Not signed in');
-        // The bucket policy only accepts uploads under the sender's own folder.
-        const path = `${u.user.id}/${crypto.randomUUID()}.jpg`;
-        const { error } = await supabase.storage
-          .from(BUCKET)
-          .upload(path, shot.blob, { contentType: 'image/jpeg', upsert: false });
-        if (error) throw error;
-        screenshotPath = path;
-      }
-      const { error } = await supabase.from('feedback').insert({
+      const { data: u } = await supabase.auth.getUser();
+      await sendToConsole({
         app: APP_SLUG,
         text: text.trim(),
         page: pathname,
-        screenshot_path: screenshotPath,
-        user_agent: navigator.userAgent,
-        viewport: `${window.innerWidth}x${window.innerHeight}`,
+        email: u.user?.email ?? null,
+        picture: includeShot && shot ? shot.blob : null,
       });
-      if (error) throw error;
     },
     onSuccess: () => setText(''),
   });
@@ -116,12 +127,24 @@ export function FeedbackButton() {
       <button className="theme-btn" onClick={open} disabled={phase === 'capturing'} {...uiAttr}>
         Feedback
       </button>
+      <input
+        ref={fileInput}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          void onFile(f);
+        }}
+      />
       {phase === 'selecting' &&
         createPortal(
           <AreaPicker
             onArea={(a) => void capture(a)}
             onWhole={() => void capture(null)}
             onNone={() => setPhase('editing')}
+            onUpload={pickFile}
             onCancel={close}
           />,
           document.body,
@@ -165,7 +188,7 @@ export function FeedbackButton() {
                         rel="noreferrer"
                         title="Open the full picture"
                       >
-                        <img src={shot.url} alt={shot.whole ? 'Screenshot of the whole page' : 'Screenshot of the chosen area'} />
+                        <img src={shot.url} alt={shot.uploaded ? 'Your picture' : shot.whole ? 'Screenshot of the whole page' : 'Screenshot of the chosen area'} />
                       </a>
                       <div className="fbk-row">
                         <label className="fbk-chk">
@@ -176,8 +199,8 @@ export function FeedbackButton() {
                           />
                           {shot.whole ? 'Include this picture of the whole page' : 'Include this picture'}
                         </label>
-                        <button className="link" onClick={choose}>
-                          Choose again
+                        <button className="link" onClick={shot.uploaded ? pickFile : choose}>
+                          {shot.uploaded ? 'Another picture' : 'Choose again'}
                         </button>
                       </div>
                       {shot.cropped && (
@@ -198,10 +221,22 @@ export function FeedbackButton() {
                       </button>
                     </p>
                   )}
-                  {!shot && !shotError && (
+                  {uploadFailed && !shot && (
+                    <p className="muted fbk-note">
+                      That file could not be read as a picture; you can still send a note.{' '}
+                      <button className="link" onClick={pickFile}>
+                        Try another
+                      </button>
+                    </p>
+                  )}
+                  {!shot && !shotError && !uploadFailed && (
                     <p className="muted fbk-note">
                       <button className="link" onClick={choose}>
                         Add a picture
+                      </button>{' '}
+                      or{' '}
+                      <button className="link" onClick={pickFile}>
+                        upload one
                       </button>
                     </p>
                   )}
@@ -239,6 +274,7 @@ function AreaPicker(props: {
   onArea: (a: Area) => void;
   onWhole: () => void;
   onNone: () => void;
+  onUpload: () => void;
   onCancel: () => void;
 }) {
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
@@ -292,6 +328,7 @@ function AreaPicker(props: {
         <button className="primary" onClick={props.onWhole}>
           Whole page
         </button>
+        <button onClick={props.onUpload}>Upload a picture</button>
         <button onClick={props.onNone}>No picture</button>
         <button onClick={props.onCancel}>Cancel</button>
       </div>
@@ -299,8 +336,9 @@ function AreaPicker(props: {
   );
 }
 
-// Admins only (RLS returns other people's rows to nobody else): feedback from
-// every app in the project, newest first.
+// Admins only (RLS returns other people's rows to nobody else): the notes sent
+// before feedback moved to the console database (2026-12-07), newest first.
+// New notes are in the console (console.xtrails.net).
 export function FeedbackInbox() {
   const qc = useQueryClient();
   const { data: rows = [] } = useQuery({
@@ -323,7 +361,8 @@ export function FeedbackInbox() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['feedback'] }),
   });
 
-  if (rows.length === 0) return <div className="connection-card muted">No feedback yet.</div>;
+  if (rows.length === 0)
+    return <div className="connection-card muted">No older feedback here. New notes go to the console (console.xtrails.net).</div>;
   return (
     <div className="connection-card people-list">
       {rows.map((f) => (
