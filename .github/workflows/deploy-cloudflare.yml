@@ -1,0 +1,53 @@
+name: Deploy web app (crowd.xtrails.net)
+
+# On a merge to main: build, then the new files go onto the xt-crowd Worker (crowd.xtrails.net).
+# The Worker's script (the xTrails invite gate, deployed from feedback-loop), its vars,
+# secrets and assets settings stay as they are live (.github/scripts/cf-deploy.mjs).
+# Needs repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; without them only the build runs.
+# Supabase migrations and Edge Functions are NOT deployed here.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "supabase/**"
+      - "**/*.md"
+      - ".github/workflows/deploy.yml"
+      - ".github/workflows/keepalive.yml"
+      - ".github/workflows/purge-deleted-accounts.yml"
+      - ".github/workflows/sync-contacts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-xt-crowd
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Public client values: they ship inside the built JavaScript to every visitor.
+      VITE_SUPABASE_URL: https://dioviawozcypzzowgoyk.supabase.co
+      VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRpb3ZpYXdvemN5cHp6b3dnb3lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MzAzMjYsImV4cCI6MjEwMTEwNjMyNn0.DT-LXrOqwRteT5x56M_JsExExhJqvPjRDtgf7-FluGA
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Cloudflare login present?
+        id: cf
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          else echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are not set in this repo: the build ran, nothing was deployed."; fi
+      - name: Deploy dist/ to xt-crowd
+        if: steps.cf.outputs.ok
+        run: |
+          npm i --no-save --no-audit --no-fund --prefix .github/scripts blake3-wasm@2.1.5
+          node .github/scripts/cf-deploy.mjs assets --worker xt-crowd --dir dist
