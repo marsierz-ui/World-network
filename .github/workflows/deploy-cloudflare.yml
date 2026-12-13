@@ -29,25 +29,27 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       # Public client values: they ship inside the built JavaScript to every visitor.
       VITE_SUPABASE_URL: https://dioviawozcypzzowgoyk.supabase.co
       VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRpb3ZpYXdvemN5cHp6b3dnb3lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MzAzMjYsImV4cCI6MjEwMTEwNjMyNn0.DT-LXrOqwRteT5x56M_JsExExhJqvPjRDtgf7-FluGA
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      - run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - name: Cloudflare login present?
         id: cf
         run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_CF_TOKEN" = "true" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
           else echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are not set in this repo: the build ran, nothing was deployed."; fi
       - name: Deploy dist/ to xt-crowd
         if: steps.cf.outputs.ok
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          npm i --no-save --no-audit --no-fund --prefix .github/scripts blake3-wasm@2.1.5
+          npm i --no-save --ignore-scripts --no-audit --no-fund --prefix .github/scripts blake3-wasm@2.1.5
           node .github/scripts/cf-deploy.mjs assets --worker xt-crowd --dir dist
