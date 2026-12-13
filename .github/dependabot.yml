@@ -1,0 +1,26 @@
+# Dependabot (2026-12-13 supply-chain guards).
+# Security fixes arrive as soon as GitHub knows about them. Routine version bumps come
+# once a month, grouped into one PR per ecosystem, and only for versions that are at
+# least 7 days old (cooldown): most poisoned npm releases are caught within days.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directories:
+      - "/"
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: ["minor", "patch"]
