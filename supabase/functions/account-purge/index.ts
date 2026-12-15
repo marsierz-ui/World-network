@@ -13,14 +13,38 @@
 // The response carries counts only. Repository workflow logs may be public, and a
 // user id in them is not something to publish.
 //
+// BrainTrails keeps a library copy, public pages and more on its own server
+// (brain-api.xtrails.net) for the same account. Before the sign-in goes, its email
+// is sent to brain-api's POST /v1/purge with BRAIN_PURGE_SECRET, which removes all
+// of it. If that call fails, the account stays and the next daily run tries again,
+// so a sign-in is never removed with BrainTrails data left behind. Without
+// BRAIN_PURGE_SECRET the step is skipped and counted (brain_not_configured).
+//
 // Deploy:
 //   supabase functions deploy account-purge --no-verify-jwt
-// and set CRON_SECRET (shared with google-sync-cron).
+// and set CRON_SECRET (shared with google-sync-cron) and BRAIN_PURGE_SECRET
+// (the same value as brain-api's PURGE_SECRET).
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const BATCH = 25;
 const BUCKET = 'feedback';
+
+const BRAIN_PURGE_URL = Deno.env.get('BRAIN_PURGE_URL') ?? 'https://brain-api.xtrails.net/v1/purge';
+
+// -> 'done' or 'not_configured'; throws when brain-api could not remove the data.
+async function purgeBrainTrails(email: string | undefined): Promise<'done' | 'not_configured'> {
+  const secret = Deno.env.get('BRAIN_PURGE_SECRET');
+  if (!secret) return 'not_configured';
+  if (!email) return 'done'; // no email, no BrainTrails account (it is keyed by email)
+  const res = await fetch(BRAIN_PURGE_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-purge-secret': secret },
+    body: JSON.stringify({ email }),
+  });
+  if (!res.ok) throw new Error(`brain-api purge answered ${res.status}`);
+  return 'done';
+}
 
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -57,7 +81,7 @@ Deno.serve(async (req) => {
     .limit(BATCH);
   if (error) return reply({ ok: false, reason: 'db_error' }, 500);
 
-  const counts = { deleted: 0, skipped_admin: 0, error: 0 };
+  const counts = { deleted: 0, skipped_admin: 0, error: 0, brain_not_configured: 0 };
   for (const { user_id: userId } of (due as { user_id: string }[] | null) ?? []) {
     const { data: isAdmin } = await admin
       .from('admins')
@@ -70,6 +94,9 @@ Deno.serve(async (req) => {
       continue;
     }
     try {
+      const { data: got, error: getError } = await admin.auth.admin.getUserById(userId);
+      if (getError) throw getError;
+      if ((await purgeBrainTrails(got?.user?.email?.toLowerCase())) === 'not_configured') counts.brain_not_configured++;
       await removeStorageFolder(userId);
       const { error: delError } = await admin.auth.admin.deleteUser(userId);
       if (delError) throw delError;
