@@ -406,6 +406,10 @@ in shows a restore screen. Only `account-purge` (daily, `purge-deleted-accounts.
 `SYNC_CRON_SECRET`) permanently deletes the auth user once the 30 days are up, and every table
 cascades from it. Admin accounts are refused at request time and skipped by the purge, so a stolen
 admin session cannot take the owner's data. Disable that workflow to stop all permanent deletion.
+The same sign-in is the xTrails account of BrainTrails: before removing a user, `account-purge`
+asks brain-api (`POST /v1/purge`, secret `BRAIN_PURGE_SECRET` = brain-api's `PURGE_SECRET`) to
+remove that account's BrainTrails server data; if it fails, the user is kept and tried again the
+next day.
 Deploy order: apply `20261025130000_account_deletion.sql`, then
 
 ```bash
