@@ -1,3 +1,4 @@
+import { Info } from '../components/Info';
 import { useState } from 'react';
 import { useProfile, useUpdateProfile } from '../features/profile/useProfile';
 import { COUNTRIES, COUNTRY_BY_CODE } from '../lib/countries';
@@ -38,10 +39,6 @@ export function SettingsPage() {
 
       <h2 className="conn-title">Labels</h2>
       <div className="connection-card xk-card">
-        <div className="muted" style={{ marginBottom: 10 }}>
-          Group labels under a parent to see them together on the map, each sublabel in its
-          own colour.
-        </div>
         <LabelManager />
       </div>
 
@@ -69,7 +66,6 @@ function AppearanceCard() {
       <div className="conn-head">
         <div>
           <strong>Theme</strong>
-          <div className="muted">Applies to the app and the map basemap.</div>
         </div>
       </div>
       <div className="view-toggle appearance-toggle xk-seg">
@@ -88,9 +84,6 @@ function AppearanceCard() {
           Light
         </button>
       </div>
-      <p className="muted small">
-        Remembered on this device. Defaults to your system setting until you pick one.
-      </p>
       <FlagCloudToggle />
     </div>
   );
@@ -104,7 +97,6 @@ function FlagCloudToggle() {
       <div className="conn-head" style={{ marginTop: 16 }}>
         <div>
           <strong>Regional flags in clouds</strong>
-          <div className="muted">When you zoom in to a country, balls show their region's or city's flag in a cloud.</div>
         </div>
         <input
           type="checkbox"
@@ -114,7 +106,6 @@ function FlagCloudToggle() {
           onChange={(e) => setOn(e.target.checked)}
         />
       </div>
-      <p className="muted small">Off by default, as many clouds at once can make the map slow. Remembered on this device.</p>
     </>
   );
 }
@@ -153,10 +144,6 @@ function LocationCard({ profile }: { profile: Profile }) {
       <div className="conn-head">
         <div>
           <strong>Use the city I am in</strong>
-          <div className="muted">
-            When you open the app away from home, it shows who you know there. Members you are
-            connected with can see the city too.
-          </div>
         </div>
         <input
           type="checkbox"
@@ -167,11 +154,11 @@ function LocationCard({ profile }: { profile: Profile }) {
           onChange={(e) => void toggle(e.target.checked)}
         />
       </div>
-      <p className="muted small">
+      <Info>
         City only. Your device works out the nearest city and that is all that is saved: no
         address, no coordinates of where you stand, no history of where you were. Switching this
         off deletes the saved city.
-      </p>
+      </Info>
       {busy && <div className="muted">Finding your city...</div>}
       {profile.location_enabled && profile.current_city && (
         <div className="muted">
@@ -242,7 +229,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         <input value={homeCity} onChange={(e) => setHomeCity(e.target.value)} />
       </label>
       <label>
-        Home country <span className="muted">(pivot for cosmopolitan vs homelover)</span>
+        Home country
         <ComboSelect
           options={COUNTRIES.map((c) => ({ value: c.code, label: c.name }))}
           value={homeCountry}
@@ -252,7 +239,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         />
       </label>
       <label>
-        Languages spoken <span className="muted">(search and select)</span>
+        Languages spoken
         <SearchSelect
           options={LANGUAGES}
           value={languages}
@@ -266,12 +253,12 @@ function ProfileForm({ profile }: { profile: Profile }) {
         Share my scores on the global leaderboard
       </label>
       <h3>Your details</h3>
-      <p className="muted small">
+      <Info>
         Private until you hand them over: they go on your card for people you connect with
         (choose which under My card), and they recognise you in other users' contacts so the
         history you choose to share reaches the right people. Your login email counts
         automatically.
-      </p>
+      </Info>
       <label>
         Phone
         <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />

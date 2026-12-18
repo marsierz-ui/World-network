@@ -296,7 +296,6 @@ export function LoginPage() {
         <section className="lp-section lp-end lp-reveal">
           <h2>Your address book is already a map. Open it.</h2>
           <a className="lp-btn big" href="#signin">Put my contacts on the map</a>
-          <span className="muted">Works in the browser and installs on iPhone and Android.</span>
         </section>
 
         <footer className="lp-foot">

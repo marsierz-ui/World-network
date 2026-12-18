@@ -131,9 +131,7 @@ function Editor({
                 );
               })}
             </div>
-          ) : (
-            <p className="muted cb-hint">Add your home city in Settings to show your region's or city's flag in a cloud by your ball.</p>
-          )}
+          ) : null}
         </fieldset>
 
         {PARTS.map((part) => (

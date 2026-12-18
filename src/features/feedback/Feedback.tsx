@@ -1,3 +1,4 @@
+import { Info } from '../../components/Info';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -152,10 +153,10 @@ export function FeedbackButton() {
                 </>
               ) : (
                 <>
-                  <p className="muted">
+                  <Info>
                     Something broken, confusing or missing? The page you are on and your device
                     type are sent along{includeShot && shot ? ', with the picture below' : ''}.
-                  </p>
+                  </Info>
                   {shot && (
                     <>
                       <a

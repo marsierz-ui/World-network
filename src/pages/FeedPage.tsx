@@ -96,11 +96,7 @@ export function FeedPage() {
           {connectedCount} connected · {pins.length} on map{unplaced > 0 && ` · ${unplaced} without location`}
         </div>
         {isLoading && connectedCount > 0 && <div className="muted">Loading posts...</div>}
-        {connectedCount === 0 && (
-          <div className="muted">
-            Add a Bluesky or Mastodon handle to contacts (with a location) to see their posts pop up here.
-          </div>
-        )}
+        {connectedCount === 0 && <div className="muted">No feeds yet.</div>}
       </div>
     </div>
   );

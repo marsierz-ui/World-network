@@ -1,3 +1,4 @@
+import { Info } from '../../components/Info';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/authContext';
 import { useProfile, useUpdateProfile } from '../profile/useProfile';
@@ -80,9 +81,6 @@ export function GoogleConnections() {
           {sync.busy ? 'Syncing...' : 'Sync now'}
         </button>
       </div>
-      {!enabled && (
-        <div className="muted">Turn the switch on to enable syncing, then click Sync now.</div>
-      )}
       {sync.status && (
         <div className="muted">
           {sync.status}
@@ -102,13 +100,13 @@ export function GoogleConnections() {
         </div>
       )}
       {sync.outbound && <OutboundNote report={sync.outbound} />}
-      <p className="muted small">
+      <Info>
         While the switch is on, contacts you add here are created in Google, edits to a
         Google-linked contact are written back, and deleting a contact here deletes it in Google
         too (it lands in Google's own trash for 30 days). Only fields holding a value are pushed -
         clearing a field here leaves Google's copy alone. "Clear all" on the Contacts page is the
         one exception: it never touches Google.
-      </p>
+      </Info>
 
       {sync.pending && (
         <ReimportPrompt deleted={sync.pending} onConfirm={sync.confirm} onCancel={sync.cancel} />
