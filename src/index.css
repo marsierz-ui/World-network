@@ -1362,3 +1362,10 @@ html.lg-refract .visit-banner.lg, html.lg-refract .lp-nav.scrolled.lg {
 /* Fields: the old 8px padding gives way to the key height; textareas keep theirs. */
 .actions-row, .bulk-actions, .lm-actions, .add-field, .picker-search, .picker-foot .actions, .contact-form .actions { align-items: center; }
 .add-field select, .lm-actions button, .mapping-table select, .history-page .toolbar select { width: auto; }
+
+/* (i) toggle that replaced always-visible explanation lines (2026-12-18) */
+.xt-info { display: block; margin: 2px 0 4px; }
+.xt-info > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 999px; color: var(--text-dim); }
+.xt-info > summary::-webkit-details-marker { display: none; }
+.xt-info > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.xt-info-body { color: var(--text-dim); font-size: 0.8em; max-width: 60ch; overflow-wrap: anywhere; padding: 2px 0 6px; }

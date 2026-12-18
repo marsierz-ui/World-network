@@ -1,3 +1,4 @@
+import { Info } from '../components/Info';
 import { useState } from 'react';
 import { useAuth } from '../features/auth/authContext';
 import {
@@ -102,7 +103,7 @@ function LinkedInImport() {
         />
       </label>
       <label className="li-field">
-        API version <span className="muted">(auto-detected; override only if needed)</span>
+        API version
         <input value={version} onChange={(e) => setVersion(e.target.value)} />
       </label>
       <label className="checkbox">
@@ -136,10 +137,6 @@ function GoogleImport() {
   return (
     <section className="import-card xk-card">
       <h3>Google Contacts</h3>
-      <p className="muted">
-        Pulls your Google connections via the People API. Requires the contacts scope granted at
-        sign-in.
-      </p>
       <div className="actions-row">
         {/* Pull only - the two-way sync lives on the Settings page. */}
         <button className="xk-primary" onClick={() => sync.run({ push: false })} disabled={sync.busy}>
@@ -203,10 +200,10 @@ function CsvImport() {
   return (
     <section className="import-card xk-card">
       <h3>CSV upload</h3>
-      <p className="muted">
+      <Info>
         Generic CSV or a LinkedIn Connections.csv export (auto-detected). LinkedIn exports have no
         location data, so those contacts land on the map only once you add a city.
-      </p>
+      </Info>
       <input type="file" accept=".csv,text/csv" onChange={onFile} />
 
       {parsed && (

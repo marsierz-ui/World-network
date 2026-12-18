@@ -31,10 +31,6 @@ export function BallSetup() {
         <div>
           <span className="cb-step">Setup · your countryball</span>
           <h2 id="cb-setup-title">This is you on the map.</h2>
-          <p className="muted">
-            People you connect with see this ball where you are. Everyone else in CrowdTrails is a
-            plain flag ball.
-          </p>
         </div>
         <button type="button" className="xk-ghost" onClick={close}>
           Skip for now

@@ -62,12 +62,6 @@ export function MapFilters({ tags, countriesPresent }: { tags: Tag[]; countriesP
             Origin
           </button>
         </div>
-        {locationBasis === 'origin' && (
-          <div className="muted small">
-            Origin is a country, not a city, so contacts sit on the country centre - one dot per
-            country.
-          </div>
-        )}
       </div>
 
       <div className="filter-group">
@@ -90,11 +84,6 @@ export function MapFilters({ tags, countriesPresent }: { tags: Tag[]; countriesP
             Flag
           </button>
         </div>
-        {colorBy === 'flag' && (
-          <div className="muted small">
-            Dots show the country's actual flag. Dots with no country keep their category colour.
-          </div>
-        )}
       </div>
 
       <div className="filter-group">

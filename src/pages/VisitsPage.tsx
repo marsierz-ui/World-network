@@ -1,5 +1,5 @@
+import { Info } from '../components/Info';
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { CityAutocomplete } from '../features/contacts/CityAutocomplete';
 import { useContacts } from '../features/contacts/useContacts';
 import { useContactLinks } from '../features/card/useCard';
@@ -57,7 +57,6 @@ export function VisitsPage() {
         key={profile.current_city ?? ''}
         initial={visitingPlace(profile) ?? null}
         here={currentPlace(profile)}
-        locationOn={profile.location_enabled}
         contacts={contacts}
         links={links ?? new Map()}
         locations={locations ?? new Map()}
@@ -125,14 +124,12 @@ function Inbox({ contacts, links }: { contacts: Contact[]; links?: Map<string, C
 function Planner({
   initial,
   here,
-  locationOn,
   contacts,
   links,
   locations,
 }: {
   initial: Place | null;
   here: Place | null;
-  locationOn: boolean;
   contacts: Contact[];
   links: Map<string, ContactLink>;
   locations: Map<string, LinkedLocation>;
@@ -228,12 +225,6 @@ function Planner({
   return (
     <section className="import-card xk-card">
       <h3>Who do I know there?</h3>
-      {!locationOn && (
-        <p className="muted">
-          Pick a city you are in or heading to. To have this open by itself when you arrive
-          somewhere, turn on city location in <Link to="/settings">Settings</Link>.
-        </p>
-      )}
       <div className="visit-form">
         <label>
           City
@@ -302,11 +293,11 @@ function Planner({
                   <button className="xk-key" onClick={() => setPicked(new Set())}>Clear</button>
                 )}
               </div>
-              <p className="muted small">
+              <Info>
                 Connected members get the notice inside the app. Everyone else gets it from you:
                 contacts with an email in one message from your own mail app, the rest through
                 the WhatsApp or SMS link on their row.
-              </p>
+              </Info>
               {result && <div className="summary">{result}</div>}
             </>
           )}

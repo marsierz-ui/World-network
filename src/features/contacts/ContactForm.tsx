@@ -348,7 +348,7 @@ export function ContactForm({ initial, fields, onSubmit, onCancel, busy }: Props
         />
       ))}
 
-      <div className="section-label">Social links {fullName && <span className="muted">— "find" searches the name</span>}</div>
+      <div className="section-label">Social links</div>
       <div className="socials-edit">
         {PLATFORMS.map((p) => (
           <div key={p.key} className="social-row">
@@ -524,9 +524,6 @@ const AddressRows = memo(function AddressRows({
   return (
     <div className="repeat-block">
       <div className="section-label">Postal address</div>
-      <div className="muted small">
-        Separate from the map location above, which is what places the contact on the map.
-      </div>
       <datalist id="dl-address">
         {ADDRESS_LABELS.map((o) => <option key={o} value={o} />)}
       </datalist>

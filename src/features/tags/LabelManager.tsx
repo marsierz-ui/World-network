@@ -44,7 +44,7 @@ export function LabelManager() {
   }
 
   if (tags.length === 0) {
-    return <div className="muted">No labels yet. They arrive with a Google sync, or add them per contact.</div>;
+    return <div className="muted">No labels yet.</div>;
   }
 
   return (
