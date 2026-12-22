@@ -143,7 +143,14 @@ function LocationCard({ profile }: { profile: Profile }) {
     <div className="connection-card xk-card">
       <div className="conn-head">
         <div>
-          <strong>Use the city I am in</strong>
+          <div className="xt-head">
+            <strong>Use the city I am in</strong>
+            <Info>
+              City only. Your device works out the nearest city and that is all that is saved: no
+              address, no coordinates of where you stand, no history of where you were. Switching this
+              off deletes the saved city.
+            </Info>
+          </div>
         </div>
         <input
           type="checkbox"
@@ -154,11 +161,6 @@ function LocationCard({ profile }: { profile: Profile }) {
           onChange={(e) => void toggle(e.target.checked)}
         />
       </div>
-      <Info>
-        City only. Your device works out the nearest city and that is all that is saved: no
-        address, no coordinates of where you stand, no history of where you were. Switching this
-        off deletes the saved city.
-      </Info>
       {busy && <div className="muted">Finding your city...</div>}
       {profile.location_enabled && profile.current_city && (
         <div className="muted">
@@ -252,13 +254,15 @@ function ProfileForm({ profile }: { profile: Profile }) {
         <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />
         Share my scores on the global leaderboard
       </label>
-      <h3>Your details</h3>
-      <Info>
-        Private until you hand them over: they go on your card for people you connect with
-        (choose which under My card), and they recognise you in other users' contacts so the
-        history you choose to share reaches the right people. Your login email counts
-        automatically.
-      </Info>
+      <div className="xt-head">
+        <h3>Your details</h3>
+        <Info>
+          Private until you hand them over: they go on your card for people you connect with
+          (choose which under My card), and they recognise you in other users' contacts so the
+          history you choose to share reaches the right people. Your login email counts
+          automatically.
+        </Info>
+      </div>
       <label>
         Phone
         <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />

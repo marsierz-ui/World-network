@@ -1369,3 +1369,13 @@ html.lg-refract .visit-banner.lg, html.lg-refract .lp-nav.scrolled.lg {
 .xt-info > summary::-webkit-details-marker { display: none; }
 .xt-info > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .xt-info-body { color: var(--text-dim); font-size: 0.8em; max-width: 60ch; overflow-wrap: anywhere; padding: 2px 0 6px; }
+/* (i) right beside its heading (owner 2026-12-22); opens as a popover under the heading. */
+.xt-head { display: flex; align-items: center; gap: 2px; position: relative; min-width: 0; }
+.xt-head > :is(h1, h2, h3, h4, strong) { min-width: 0; overflow-wrap: anywhere; }
+.xt-head > .xt-info { margin: -6px 0; flex: none; }
+.xt-head > .xt-info > .xt-info-body {
+  position: absolute; left: 0; top: calc(100% - 4px); z-index: 30;
+  width: max(100%, min(36ch, calc(100vw - 48px))); max-width: min(60ch, calc(100vw - 48px)); box-sizing: border-box;
+  padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); font-weight: 400;
+}

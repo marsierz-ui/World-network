@@ -199,11 +199,13 @@ function CsvImport() {
 
   return (
     <section className="import-card xk-card">
-      <h3>CSV upload</h3>
-      <Info>
-        Generic CSV or a LinkedIn Connections.csv export (auto-detected). LinkedIn exports have no
-        location data, so those contacts land on the map only once you add a city.
-      </Info>
+      <div className="xt-head">
+        <h3>CSV upload</h3>
+        <Info>
+          Generic CSV or a LinkedIn Connections.csv export (auto-detected). LinkedIn exports have no
+          location data, so those contacts land on the map only once you add a city.
+        </Info>
+      </div>
       <input type="file" accept=".csv,text/csv" onChange={onFile} />
 
       {parsed && (
