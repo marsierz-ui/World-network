@@ -59,7 +59,16 @@ export function GoogleConnections() {
     <div className="connection-card xk-card">
       <div className="conn-head">
         <div>
-          <strong>Google Contacts</strong>
+          <div className="xt-head">
+            <strong>Google Contacts</strong>
+            <Info>
+              While the switch is on, contacts you add here are created in Google, edits to a
+              Google-linked contact are written back, and deleting a contact here deletes it in Google
+              too (it lands in Google's own trash for 30 days). Only fields holding a value are pushed -
+              clearing a field here leaves Google's copy alone. "Clear all" on the Contacts page is the
+              one exception: it never touches Google.
+            </Info>
+          </div>
           <div className="muted">
             {isGoogle ? 'Connected via Google sign-in.' : 'Sign in with Google to enable syncing.'}
             {lastSynced && ` Last synced ${new Date(lastSynced).toLocaleString()}.`}
@@ -100,13 +109,6 @@ export function GoogleConnections() {
         </div>
       )}
       {sync.outbound && <OutboundNote report={sync.outbound} />}
-      <Info>
-        While the switch is on, contacts you add here are created in Google, edits to a
-        Google-linked contact are written back, and deleting a contact here deletes it in Google
-        too (it lands in Google's own trash for 30 days). Only fields holding a value are pushed -
-        clearing a field here leaves Google's copy alone. "Clear all" on the Contacts page is the
-        one exception: it never touches Google.
-      </Info>
 
       {sync.pending && (
         <ReimportPrompt deleted={sync.pending} onConfirm={sync.confirm} onCancel={sync.cancel} />

@@ -224,7 +224,14 @@ function Planner({
 
   return (
     <section className="import-card xk-card">
-      <h3>Who do I know there?</h3>
+      <div className="xt-head">
+        <h3>Who do I know there?</h3>
+        <Info>
+          Connected members get the notice inside the app. Everyone else gets it from you:
+          contacts with an email in one message from your own mail app, the rest through
+          the WhatsApp or SMS link on their row.
+        </Info>
+      </div>
       <div className="visit-form">
         <label>
           City
@@ -293,11 +300,6 @@ function Planner({
                   <button className="xk-key" onClick={() => setPicked(new Set())}>Clear</button>
                 )}
               </div>
-              <Info>
-                Connected members get the notice inside the app. Everyone else gets it from you:
-                contacts with an email in one message from your own mail app, the rest through
-                the WhatsApp or SMS link on their row.
-              </Info>
               {result && <div className="summary">{result}</div>}
             </>
           )}
