@@ -29,10 +29,10 @@
 // and set CRON_SECRET (shared with google-sync-cron), BRAIN_PURGE_SECRET
 // (the same value as brain-api's PURGE_SECRET) and, for the console,
 // CONSOLE_ERASE_SECRET (the same value as the desk's ACCOUNT_ERASE_SECRET).
-// The console also needs the migration 20261223150000_console_account.sql.
+// The console also needs the migrations 20261223150000_console_account.sql and 20261223170000_console_account_list.sql.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { consoleRequest, type ConsoleSteps, type Found } from './console.ts';
+import { consoleRequest, type ConsoleSteps, type Found, type ListPage } from './console.ts';
 
 const BATCH = 25;
 const BUCKET = 'feedback';
@@ -94,6 +94,11 @@ async function revokeGoogle(userId: string) {
 
 // The console waits 10 seconds for an answer.
 const consoleSteps: ConsoleSteps = {
+  async list({ query, sort, limit, offset }) {
+    const { data, error } = await admin.rpc('console_account_list', { p_query: query, p_sort: sort, p_limit: limit, p_offset: offset });
+    if (error) throw error;
+    return data as ListPage;
+  },
   async find(email) {
     const { data, error } = await admin.rpc('console_account_find', { p_email: email });
     if (error) throw error;

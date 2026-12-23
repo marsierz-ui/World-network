@@ -10,7 +10,7 @@ const found = (over = {}) => ({ user_ids: [ID], protected: false, note_ids: [7],
 function setup(over = {}, steps = {}) {
   const calls = [];
   const log = (name) => async (...args) => { calls.push([name, ...args]); return 'done'; };
-  return { calls, steps: { find: async (email) => { calls.push(['find', email]); return found(over); }, purgeBrain: log('brain'), removeAccount: log('account'), removeNotes: log('notes'), ...steps } };
+  return { calls, steps: { list: async (a) => { calls.push(['list', a]); return { total: 1, rows: [{ email: 'ann@x.test' }] }; }, find: async (email) => { calls.push(['find', email]); return found(over); }, purgeBrain: log('brain'), removeAccount: log('account'), removeNotes: log('notes'), ...steps } };
 }
 const ask = (body, { secret = SECRET, method = 'POST' } = {}) =>
   new Request('https://x.test/', { method, headers: { 'x-console-secret': secret }, body: method === 'POST' ? JSON.stringify(body) : undefined });
@@ -31,6 +31,20 @@ test('a bad address or action is refused', async () => {
   assert.equal((await consoleRequest(ask({ action: 'drop', email: 'a@x.test' }), SECRET, steps)).status, 400);
   assert.equal((await consoleRequest(ask(null, { method: 'GET' }), SECRET, steps)).status, 405);
   assert.equal(calls.length, 0);
+});
+
+test('list gives one page, never more than 100 rows, and only for the secret', async () => {
+  const { calls, steps } = setup();
+  const list = async (body, opts) => read(await consoleRequest(ask({ action: 'list', ...body }, opts), SECRET, steps));
+  assert.deepEqual(await list({ page: 2, size: 5000, query: ' Ann ', sort: 'email' }), [200, { ok: true, total: 1, page: 2, size: 100, rows: [{ email: 'ann@x.test' }] }]);
+  assert.equal((await list({}))[1].size, 50);
+  assert.deepEqual(calls, [['list', { query: 'Ann', sort: 'email', limit: 100, offset: 200 }], ['list', { query: '', sort: 'newest', limit: 50, offset: 0 }]]);
+  assert.deepEqual(await list({ sort: 'id; drop' }), [400, { ok: false, error: 'bad_sort' }]);
+  assert.deepEqual(await list({ query: 'x'.repeat(101) }), [400, { ok: false, error: 'bad_query' }]);
+  assert.deepEqual(await list({}, { secret: 'wrong' }), [401, { ok: false, error: 'unauthorized' }]);
+  assert.equal(calls.length, 2);
+  const broken = setup({}, { list: async () => { throw new Error('ann@x.test'); } });
+  assert.deepEqual(await read(await consoleRequest(ask({ action: 'list' }), SECRET, broken.steps)), [502, { ok: false, error: 'list_failed' }]);
 });
 
 test('find changes nothing and gives ids and counts only', async () => {

@@ -421,6 +421,11 @@ least 24 characters, the same value as the console's `ACCOUNT_ERASE_SECRET`); wi
 mode is off. Entries about the person in other users' address books belong to those users and stay.
 Check: `node --test supabase/functions/account-purge/console.test.mjs`.
 
+`{ action: 'list', page, size, query, sort }` lists the accounts for the console's Accounts page: at most
+100 rows with address, dates, sign-in methods, open sessions and the apps this database has traces of, no
+account ids. It needs `20261223170000_console_account_list.sql`. `20261223160000_auth_funnel.sql` is the
+console's sign-in report (counts only, read with the publishable key).
+
 Deploy order: apply `20261025130000_account_deletion.sql`, then
 
 ```bash
