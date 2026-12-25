@@ -410,6 +410,22 @@ The same sign-in is the xTrails account of BrainTrails: before removing a user, 
 asks brain-api (`POST /v1/purge`, secret `BRAIN_PURGE_SECRET` = brain-api's `PURGE_SECRET`) to
 remove that account's BrainTrails server data; if it fails, the user is kept and tried again the
 next day.
+
+**Data requests from the company console.** The console (feedback-loop, `docs/privacy.md`) calls
+`account-purge` with the header `x-console-secret` and `{ action: 'find' | 'erase', email }`. `find`
+answers account ids and counts; `erase` removes at once what the daily purge would (BrainTrails data
+first, then the Google grant, screenshots and the sign-in with everything that cascades), plus
+feedback sent without signing in with that address. Admin accounts are refused (`admin_protected`).
+It needs `20261223150000_console_account.sql` and the function secret `CONSOLE_ERASE_SECRET` (at
+least 24 characters, the same value as the console's `ACCOUNT_ERASE_SECRET`); without the secret this
+mode is off. Entries about the person in other users' address books belong to those users and stay.
+Check: `node --test supabase/functions/account-purge/console.test.mjs`.
+
+`{ action: 'list', page, size, query, sort }` lists the accounts for the console's Accounts page: at most
+100 rows with address, dates, sign-in methods, open sessions and the apps this database has traces of, no
+account ids. It needs `20261223170000_console_account_list.sql`. `20261223160000_auth_funnel.sql` is the
+console's sign-in report (counts only, read with the publishable key).
+
 Deploy order: apply `20261025130000_account_deletion.sql`, then
 
 ```bash
