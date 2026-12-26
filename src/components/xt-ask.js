@@ -54,8 +54,8 @@
     card.setAttribute('role', 'region'); card.setAttribute('aria-label', w.title);
     g.document.body.append(card);
   }
-  // Never over a dialog, the camera or someone typing.
-  const busy = () => { const d = g.document; return d.hidden || (o.busy && o.busy()) || !!d.querySelector('dialog[open],[role=dialog]:not([hidden]),[aria-modal=true],video') || !!(d.activeElement && d.activeElement.matches('input,textarea,select')); };
+  // Never over a dialog, the camera, a film or someone typing.
+  const busy = () => { const d = g.document; return d.hidden || (o.busy && o.busy()) || [...d.querySelectorAll('dialog[open],[role=dialog],[aria-modal=true]')].some((e) => e.getClientRects().length) || [...d.querySelectorAll('video')].some((v) => v.srcObject || !v.paused) || !!(d.activeElement && d.activeElement.matches('input,textarea,select')); };
 
   /**
    * app: its id in the statistics; privacy: the address of the text; load: () => a promise for xt-speed.js.
