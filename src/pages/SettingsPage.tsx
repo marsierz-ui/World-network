@@ -1,8 +1,10 @@
 import { Info } from '../components/Info';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useProfile, useUpdateProfile } from '../features/profile/useProfile';
 import { COUNTRIES, COUNTRY_BY_CODE } from '../lib/countries';
 import { LANGUAGES } from '../lib/languages';
+import { onXtrailsHost } from '../features/support/support';
+import { speedSwitch } from '../lib/speed';
 import { useTheme } from '../lib/theme';
 import { useFlagClouds } from '../lib/flagClouds';
 import { SearchSelect } from '../components/SearchSelect';
@@ -52,10 +54,27 @@ export function SettingsPage() {
         </>
       )}
 
+      {onXtrailsHost() && (
+        <>
+          <h2 className="conn-title">Response times</h2>
+          <SpeedCard />
+        </>
+      )}
+
       <h2 className="conn-title">Delete account</h2>
       <DeleteAccountCard />
     </div>
   );
+}
+
+/** Whether this browser shares how fast the app responds (lib/speed.ts). */
+function SpeedCard() {
+  const at = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = speedSwitch();
+    if (box) at.current?.replaceChildren(box);
+  }, []);
+  return <div className="connection-card xk-card" ref={at} />;
 }
 
 function AppearanceCard() {
