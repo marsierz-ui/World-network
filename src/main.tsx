@@ -14,12 +14,14 @@ import './components/liquid-glass.js';
 import './index.css';
 // Shared xTrails motion (smooth buttons, pointer light); loaded after index.css.
 import './components/motion';
+import { startSpeed } from './lib/speed';
 import { loadSupportButton } from './features/support/support';
 
 captureInvite();
 
 // The xTrails help desk's button on crowd.xtrails.net; elsewhere the old feedback button stays.
 loadSupportButton();
+startSpeed();
 
 // Enrich geocoder with the full GeoNames set if scripts/build-cities.mjs was run.
 void loadCityDataset();
